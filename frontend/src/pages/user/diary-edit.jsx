@@ -1,13 +1,34 @@
-import { useState } from 'react'; import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react'; import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { apiRequest } from '../../api';
 
 export default function DiaryEdit() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const from = searchParams.get('from'); // クエリパラメータ ?from=... を取得
+  const postId = searchParams.get('id');
 
   // フォーム入力の状態管理
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
+  const [status, setStatus] = useState('published');
+  const [groupId, setGroupId] = useState('');
+  const [groups, setGroups] = useState([]);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    apiRequest('/api/me')
+      .then((me) => setGroups(me.memberships || []))
+      .catch((e) => setError(e.message));
+    if (postId) {
+      apiRequest(`/api/posts/${postId}`)
+        .then((post) => {
+          setTitle(post.title);
+          setContent(post.content);
+          setStatus(post.status);
+          setGroupId(post.groupId ? String(post.groupId) : '');
+        })
+        .catch((e) => setError(e.message));
+    }
+  }, [postId]);
   const [, setPhoto] = useState(null);
   // 戻り先ページのルーティング定義
   const pageRoutes = {
@@ -30,9 +51,23 @@ export default function DiaryEdit() {
   };
 
   // 投稿送信時の処理
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('日誌を投稿しました！');
+    setError('');
+    try {
+      await apiRequest(postId ? `/api/posts/${postId}` : '/api/posts', {
+        method: postId ? 'PUT' : 'POST',
+        body: JSON.stringify({
+          groupId: groupId ? Number(groupId) : null,
+          title,
+          content,
+          status,
+        }),
+      });
+    } catch (e) {
+      setError(e.message);
+      return;
+    }
 
     // 投稿完了後に元の画面へ戻る（例: タイムラインまたは一覧）
     if (from && pageRoutes[from]) {
@@ -53,6 +88,39 @@ export default function DiaryEdit() {
 
       <div className="content-card bg-white p-4 rounded-3 border mx-auto" style={{ maxWidth: '850px' }}>
         <form onSubmit={handleSubmit}>
+          {error && <div className="alert alert-danger">{error}</div>}
+
+          <div className="mb-4">
+            <label htmlFor="diary-group" className="form-label fw-bold small">所属研究</label>
+            <select
+              id="diary-group"
+              className="form-control"
+              value={groupId}
+              onChange={(e) => setGroupId(e.target.value)}
+              required
+            >
+              <option value="">研究を選択してください</option>
+              {groups.map((membership) => (
+                <option key={membership.groupId} value={membership.groupId}>
+                  {membership.groupName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="diary-status" className="form-label fw-bold small">公開状態</label>
+            <select
+              id="diary-status"
+              className="form-control"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="published">公開</option>
+              <option value="draft">下書き</option>
+            </select>
+          </div>
+
           {/* タイトル */}
           <div className="mb-4">
             <label htmlFor="diary-title" className="form-label fw-bold small">

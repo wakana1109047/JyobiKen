@@ -1,58 +1,51 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-
-const initialDiaries = [
-    {
-        id: 1,
-        author: 'mine',
-        userName: '山田太郎',
-        date: '2026年10月27日',
-        title: '活動記録',
-        text: '今日の卒業研究では、アプリの画面設計を進めました。',
-        searchKeywords: '活動記録 研究 制作',
-        likes: 3,
-        isLiked: false,
-        showComments: false,
-        comments: [
-            { id: 101, userName: '佐藤花子', text: '画面設計お疲れ様です！進捗順調ですね。', date: '2026年10月27日' }
-        ],
-    },
-    {
-        id: 2,
-        author: 'other',
-        userName: '佐藤花子',
-        date: '2026年10月26日',
-        title: '画面設計',
-        text: '画面のデザインをチームで相談しました。',
-        searchKeywords: '画面設計 デザイン',
-        likes: 5,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-    {
-        id: 3,
-        author: 'other',
-        userName: '鈴木花子',
-        date: '2026年10月25日',
-        title: '進捗報告',
-        text: 'プログラムの実装を少しずつ進めています。',
-        searchKeywords: '進捗 報告 プログラム',
-        likes: 0,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-];
+import { Link, useLocation } from 'react-router-dom';
+import { apiRequest } from '../../api';
 
 export default function Timeline() {
-    const [diaries, setDiaries] = useState(initialDiaries);
+    const [diaries, setDiaries] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
     const [filter, setFilter] = useState('all');
     const [commentInputs, setCommentInputs] = useState({});
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
 
     const location = useLocation();
+
+    useEffect(() => {
+        const load = async () => {
+            setLoading(true);
+            setError('');
+            try {
+                const path = filter === 'mine'
+                    ? '/api/posts/mine'
+                    : `/api/posts/timeline${activeKeyword ? `?keyword=${encodeURIComponent(activeKeyword)}` : ''}`;
+                const posts = await apiRequest(path);
+                setDiaries(posts.map((post) => ({
+                    id: post.id,
+                    author: post.mine ? 'mine' : 'other',
+                    userName: post.authorName,
+                    date: post.publishedAt
+                        ? new Date(post.publishedAt).toLocaleDateString('ja-JP')
+                        : '下書き',
+                    title: post.title,
+                    text: post.content,
+                    projectName: post.projectName,
+                    searchKeywords: '',
+                    likes: 0,
+                    isLiked: false,
+                    showComments: false,
+                    comments: [],
+                })));
+            } catch (e) {
+                setError(e.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+        load();
+    }, [filter, activeKeyword]);
 
     useEffect(() => {
         if (location.hash) {
@@ -135,6 +128,16 @@ export default function Timeline() {
         setCommentInputs((prev) => ({ ...prev, [id]: '' }));
     };
 
+    const handleDelete = async (id) => {
+        if (!window.confirm('この日誌を削除しますか？')) return;
+        try {
+            await apiRequest(`/api/posts/${id}`, { method: 'DELETE' });
+            setDiaries((prev) => prev.filter((diary) => diary.id !== id));
+        } catch (e) {
+            setError(e.message);
+        }
+    };
+
     const filteredDiaries = diaries.filter((diary) => {
         const contentText = `${diary.title} ${diary.text} ${diary.userName} ${diary.searchKeywords}`.toLowerCase();
         const matchesKeyword = activeKeyword === '' || contentText.includes(activeKeyword);
@@ -145,6 +148,8 @@ export default function Timeline() {
 
     return (
         <main className="main-content flex-grow-1 p-4">
+            {error && <div className="alert alert-danger">{error}</div>}
+            {loading && <p className="text-muted">読み込み中...</p>}
             <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <h1 className="page-title mb-0">タイムライン</h1>
             </div>
@@ -227,6 +232,23 @@ export default function Timeline() {
                                 💬 コメント {diary.comments.length > 0 && `(${diary.comments.length})`}
                             </button>
                         </div>
+                        {diary.author === 'mine' && (
+                            <div className="d-flex gap-3 mt-2">
+                                <Link
+                                    to={`/diary-edit?id=${diary.id}&from=timeline`}
+                                    className="small text-primary text-decoration-none"
+                                >
+                                    編集
+                                </Link>
+                                <button
+                                    type="button"
+                                    className="btn btn-link small text-danger p-0 text-decoration-none"
+                                    onClick={() => handleDelete(diary.id)}
+                                >
+                                    削除
+                                </button>
+                            </div>
+                        )}
 
                         {diary.showComments && (
                             <div className="mt-3 pt-3 border-top bg-light p-3 rounded">

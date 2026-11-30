@@ -1,15 +1,40 @@
-import { useState } from 'react'; import ReactDOM from 'react-dom';
+import { useEffect, useState } from 'react'; import ReactDOM from 'react-dom';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../api';
 
 export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [, setPhoto] = useState(null);
+    const [status, setStatus] = useState('published');
+    const [groupId, setGroupId] = useState('');
+    const [groups, setGroups] = useState([]);
+    const [error, setError] = useState('');
+    useEffect(() => {
+        if (!isOpen) return;
+        apiRequest('/api/me')
+            .then((me) => setGroups(me.memberships || []))
+            .catch((e) => setError(e.message));
+    }, [isOpen]);
     if (!isOpen) return null;
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        alert('日誌を投稿しました！');
+        setError('');
+        try {
+            await apiRequest('/api/posts', {
+                method: 'POST',
+                body: JSON.stringify({
+                    groupId: groupId ? Number(groupId) : null,
+                    title,
+                    content,
+                    status,
+                }),
+            });
+        } catch (e) {
+            setError(e.message);
+            return;
+        }
         setTitle('');
         setContent('');
         setPhoto(null);
@@ -31,6 +56,36 @@ export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                    {error && <div className="alert alert-danger">{error}</div>}
+                    <div className="mb-4">
+                        <label htmlFor="modal-diary-group" className="form-label fw-bold small">所属研究</label>
+                        <select
+                            id="modal-diary-group"
+                            className="form-control"
+                            value={groupId}
+                            onChange={(e) => setGroupId(e.target.value)}
+                            required
+                        >
+                            <option value="">研究を選択してください</option>
+                            {groups.map((membership) => (
+                                <option key={membership.groupId} value={membership.groupId}>
+                                    {membership.groupName}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="mb-4">
+                        <label htmlFor="modal-diary-status" className="form-label fw-bold small">公開状態</label>
+                        <select
+                            id="modal-diary-status"
+                            className="form-control"
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                        >
+                            <option value="published">公開</option>
+                            <option value="draft">下書き</option>
+                        </select>
+                    </div>
                     {/* タイトル */}
                     <div className="mb-4">
                         <label htmlFor="diary-title" className="form-label fw-bold small">

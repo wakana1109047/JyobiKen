@@ -5,6 +5,7 @@ import com.example.jyobiken.user.dto.GroupUpdateRequest;
 import com.example.jyobiken.user.entity.Group;
 import com.example.jyobiken.user.entity.GroupRole;
 import com.example.jyobiken.user.entity.GroupStatus;
+import com.example.jyobiken.user.exception.ResourceNotFoundException;
 import com.example.jyobiken.user.repository.GroupMembershipRepository;
 import com.example.jyobiken.user.repository.GroupRepository;
 import org.springframework.security.core.Authentication;
@@ -33,7 +34,12 @@ public class GroupService {
     }
 
     public Group findById(Long id){
-        return groupAuthorizationService.requireGroup(id);
+        groupAuthorizationService.requireGroup(id);
+        Group group = groupRepository.findById(id);
+        if (group == null) {
+            throw new ResourceNotFoundException("Group not found. id=" + id);
+        }
+        return group;
     }
 
     @Transactional
@@ -57,7 +63,7 @@ public class GroupService {
         groupAuthorizationService.lockGroup(id);
         groupAuthorizationService.requireGroupManager(authentication, id);
         groupAuthorizationService.requireActiveGroup(id);
-        Group group = groupAuthorizationService.requireGroup(id);
+        Group group = findById(id);
         group.setName(request.name().trim());
         group.setDescription(request.description());
         return groupRepository.update(group);

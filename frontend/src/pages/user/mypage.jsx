@@ -1,23 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../components/DiaryEditModal";
+import { apiRequest } from '../../api';
 export default function MyPage() {
     const [activeTab, setActiveTab] = useState('posts');
     const [isModalOpen, setIsModalOpen] = useState(false); // モーダルの状態
+    const [profile, setProfile] = useState(null);
+    const [posts, setPosts] = useState([]);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        Promise.all([
+            apiRequest('/api/me'),
+            apiRequest('/api/posts/mine'),
+        ])
+            .then(([me, minePosts]) => {
+                setProfile(me.user);
+                setPosts(minePosts);
+            })
+            .catch((e) => setError(e.message));
+    }, []);
 
     return (
         <main className="main-content">
             <h1 className="page-title">マイページ</h1>
+            {error && <div className="alert alert-danger">{error}</div>}
 
             <section className="content-card">
                 <div className="d-flex flex-wrap align-items-center gap-3">
                     <div className="profile-icon">👤</div>
 
                     <div className="flex-grow-1">
-                        <h2 className="profile-name mb-1">山田太郎</h2>
+                        <h2 className="profile-name mb-1">{profile?.name || '読み込み中'}</h2>
                         <p className="profile-info mb-0">
-                            学籍番号：123456<br />
-                            所属：2027年度
+                            メール：{profile?.email || '-'}<br />
+                            所属：{profile?.department || '-'}
                         </p>
                     </div>
 
@@ -61,25 +78,23 @@ export default function MyPage() {
 
                 {activeTab === 'posts' && (
                     <div className="row g-3">
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">卒業研究の活動記録</p>
-                                <span className="tag">アプリ</span>
-                                <span className="tag">活動記録</span>
-                            </article>
-                        </div>
-
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">制作の進捗を記録</p>
-                                <span className="tag">制作</span>
-                                <span className="tag">日誌</span>
-                            </article>
-                        </div>
+                        {posts.map((post) => (
+                            <div className="col-12 col-sm-6" key={post.id}>
+                                <article className="border rounded-3 p-3 h-100">
+                                    <h3 className="post-title h6">{post.title}</h3>
+                                    <p className="post-description mb-2">{post.content}</p>
+                                    <span className="tag">{post.projectName}</span>
+                                    <span className="tag">{post.status === 'published' ? '公開' : '下書き'}</span>
+                                    <Link
+                                        to={`/diary-edit?id=${post.id}&from=mypage`}
+                                        className="d-block small mt-2"
+                                    >
+                                        編集
+                                    </Link>
+                                </article>
+                            </div>
+                        ))}
+                        {posts.length === 0 && <p className="text-secondary mb-0">投稿はまだありません。</p>}
                     </div>
                 )}
 
