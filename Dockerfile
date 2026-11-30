@@ -10,8 +10,10 @@ COPY pom.xml .
 # ソースコードだけコピー（巨大フォルダを避ける）
 COPY src ./src
 
+ARG SKIP_TESTS=false
+
 RUN chmod +x mvnw
-RUN ./mvnw -B clean package
+RUN ./mvnw -B clean package -DskipTests=${SKIP_TESTS}
 
 # ===== run stage =====
 FROM eclipse-temurin:17-jre-jammy

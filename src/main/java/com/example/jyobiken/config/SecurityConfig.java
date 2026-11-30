@@ -3,6 +3,7 @@ package com.example.jyobiken.config;
 import java.util.Locale;
 import java.time.LocalDate;
 
+import com.example.jyobiken.user.repository.UserRepository;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,15 +19,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import com.example.jyobiken.user.entity.AccountStatus;
-import com.example.jyobiken.user.entity.UserType;
-import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JdbcTemplate jdbcTemplate) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository userRepository) throws Exception {
         return http
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/users", "/api/users/**", "/api/admin", "/api/admin/**",
@@ -34,6 +34,7 @@ public class SecurityConfig {
                         .requestMatchers("/login", "/register", "/error", "/h2-console/**", "/css/**", "/js/**", "/images/**", "/node_modules/bootstrap/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .anyRequest().authenticated())
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
@@ -65,39 +66,30 @@ public class SecurityConfig {
                         .clearAuthentication(true)
                         // クッキー削除
                         .deleteCookies("JSESSIONID"))
-                .addFilterBefore(new AccountSessionValidationFilter(jdbcTemplate), AuthorizationFilter.class)
+                .addFilterBefore(new AccountSessionValidationFilter(userRepository), AuthorizationFilter.class)
                 .build();
     }
 
     @Bean
-    UserDetailsService userDetailsService(JdbcTemplate jdbcTemplate) {
+    // // Repositoryを使い、ログイン時もusersテーブルから取得する
+    UserDetailsService userDetailsService(UserRepository userRepository) {
         return email -> {
-            String normalizedEmail = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-            try {
-                return jdbcTemplate.queryForObject(
-                        "SELECT email, password_hash, user_type, account_status, expires_at "
-                                + "FROM app_user WHERE email = ?",
-                        (resultSet, rowNumber) -> {
-                            UserType userType = UserType.valueOf(resultSet.getString("user_type"));
-                            AccountStatus accountStatus = AccountStatus.valueOf(
-                                    resultSet.getString("account_status"));
-                            LocalDate expiresAt = resultSet.getObject("expires_at", LocalDate.class);
-                            boolean expired = accountStatus == AccountStatus.EXPIRED
-                                    || (userType == UserType.ALUMNI
-                                            && expiresAt != null
-                                            && expiresAt.isBefore(LocalDate.now()));
+            // normalized -> nullなら空文字に。それ以外は前後の空白を除去して小文字にする
+            String normalizedEmail = email == null
+                    ? ""
+                    : email.trim().toLowerCase(Locale.ROOT);
 
-                            return User.withUsername(resultSet.getString("email"))
-                                    .password(resultSet.getString("password_hash"))
-                                    .roles(userType.name())
-                                    .disabled(accountStatus == AccountStatus.SUSPENDED)
-                                    .accountExpired(expired)
-                                    .build();
-                        },
-                        normalizedEmail);
-            } catch (EmptyResultDataAccessException exception) {
-                throw new UsernameNotFoundException("Account not found", exception);
-            }
+            var account = userRepository.findByEmail(normalizedEmail)
+                    .orElseThrow(() -> new UsernameNotFoundException("アカウントが見つかりませんでした"));
+
+            AccountStatus status = account.getEffectiveAccountStatus();
+
+            return User.withUsername(account.getEmail())
+                    .password(account.getPasswordHash())
+                    .roles(account.getRole().name())
+                    .disabled(status == AccountStatus.SUSPENDED)
+                    .accountExpired(status == AccountStatus.EXPIRED)
+                    .build();
         };
     }
 
