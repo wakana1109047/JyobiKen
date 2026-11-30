@@ -207,4 +207,5 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
     target_id BIGINT,
     details VARCHAR(2000),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+
     );
