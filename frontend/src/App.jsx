@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, Navigate, Link } from 'react-router-dom'
 
 // コンポーネント (components/)
@@ -126,9 +126,41 @@ export default function App() {
     // })
 
     // ユーザ未ログイン状態
+    // 再読み込みすると初期化されてnullに戻る
     const [user, setUser] = useState(null)
+    // ログイン状態を確認中かどうか確認
+    const [authLoading, setAuthLoading] = useState(true)
 
     const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
+
+    useEffect(() => {
+        const restoreLogin = async () => {
+            try {
+                const response = await fetch('/api/me')
+
+                if(response.status === 401){
+                    return
+                }
+
+                if(!response.ok){
+                    throw new Error('ログイン状態を確認できませんでした')
+                }
+
+                const me = await response.json()
+
+                setUser({
+                    ...me.account,
+                    role: me.account.role.toLowerCase()
+                })
+            } catch (error) {
+                console.error('ログイン状態の確認エラー:', error)
+            } finally {
+                setAuthLoading(false)
+            }
+        }
+
+        restoreLogin()
+    }, [])
 
     // ログイン処理
     const handleLogin = useCallback((userData) => {
@@ -180,6 +212,9 @@ export default function App() {
         setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
     }, [])
 
+    if(authLoading){
+        return <p>ログイン状態を確認中……</p>
+    }
     return (
         <BrowserRouter>
             <Routes>
