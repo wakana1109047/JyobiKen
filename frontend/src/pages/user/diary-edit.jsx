@@ -46,9 +46,6 @@ export default function DiaryEdit() {
     <main className="main-content flex-grow-1 page-content">
       <div className="top-header">
         <h1 className="page-title">日誌投稿</h1>
-        <Link to="/mypage" className="user-name text-decoration-none text-dark">
-          👤 ユーザー
-        </Link>
       </div>
 
       <a href="#" onClick={handleBack} className="back-link text-decoration-none small text-primary mb-3 d-inline-block">

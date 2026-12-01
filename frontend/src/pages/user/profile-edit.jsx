@@ -50,9 +50,6 @@ export default function ProfileEdit() {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">プロフィール編集</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 ユーザー
-                </Link>
             </div>
 
             <Link to="/mypage" className="back-link text-decoration-none small text-primary mb-3 d-inline-block">

@@ -22,9 +22,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
             <main className="main-content flex-grow-1 page-content">
                 <div className="top-header">
                     <h1 className="page-title">通知詳細</h1>
-                    <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                        👤 ユーザー
-                    </Link>
                 </div>
 
                 <div className="text-center py-5">
