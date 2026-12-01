@@ -50,9 +50,6 @@ export default function Home() {
       {/* ヘッダー（スマホ時はハンバーガーボタン横で上部に固定表示） */}
       <div className="top-header">
         <h1 className="page-title">卒業研究一覧</h1>
-        <Link to="/mypage" className="user-name text-decoration-none text-dark">
-          👤 ユーザー
-        </Link>
       </div>
 
       {/* 検索・絞り込みカード */}
