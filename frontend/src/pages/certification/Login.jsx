@@ -16,19 +16,55 @@ export default function Login({ onLogin }) {
         },
     })
 
+    // constで処理
     // 送信（バリデーション成功時）の処理
-    const onsubmit = (data) => {
-        console.log('ログイン送信データ:', data)
+    const onsubmit = async (data) => {
+        const response = await fetch('/api/auth/csrf')
 
-        // App.jsx 側のログイン状態更新関数があれば呼び出す
-        if (onLogin) {
-            onLogin({
-                name: 'ログインユーザー', // 後で API レスポンスのユーザー名に差し替え可能
-                role: 'user',
-            })
+        if(!response.ok){
+            alert('ログインの準備に失敗しました')
+            return
         }
 
-        // 画面遷移（トップページへ）
+        const csrf = await response.json()
+        console.log('CSRF取得結果:', csrf)
+        
+        // ログイン結果をコンソールに出す
+        // 成功204, 未登録401
+        const loginResponse = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                [csrf.headerName]: csrf.token,
+            },
+            body: new URLSearchParams({
+                email: data.email.trim().toLowerCase(),
+                password: data.password,
+            }),
+        })
+        console.log('ログイン結果:', loginResponse.status)
+        // ログインしたユーザーの情報を取得
+        if(!loginResponse.ok){
+            alert('ログインに失敗しました')
+            return
+        }
+
+        const meResponse = await fetch('/api/me')
+
+        // HTTPステータスが成功以外の場合処理を止める
+        if(!meResponse.ok){
+            alert('本人情報を取得できませんでした')
+            return
+        }
+
+        const me = await meResponse.json()
+        console.log('本人情報:', me)
+
+        onLogin({
+            ...me.account,
+            role: me.account.role.toLowerCase(),
+        })
+
         navigate('/')
     }
 
