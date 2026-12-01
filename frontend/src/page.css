@@ -31,7 +31,6 @@ header {
     padding: 20px 40px;
     border-bottom: 1px solid #e5e7eb;
     z-index: 1000;
-    /* ヘッダーを沈ませる */
     position: sticky;
     top: 0;
 }
@@ -53,20 +52,20 @@ header {
 
 /* 認証画面：上部ヘッダーバー */
 .auth-header {
-    background: #fff !important;
-    padding: 20px 40px !important;
-    border-bottom: 1px solid var(--border-color) !important;
-    display: block !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+    background: #fff;
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border-color);
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 /* 認証画面：ヘッダー内のサービスロゴ */
 .auth-header .logo {
-    font-size: 25px !important;
-    font-weight: bold !important;
-    color: var(--main-blue) !important;
-    text-decoration: none !important;
+    font-size: 25px;
+    font-weight: bold;
+    color: var(--main-blue);
+    text-decoration: none;
 }
 
 /* 認証画面：フォームカードを中央配置するエリア（ログイン・新規登録共通） */
@@ -128,50 +127,30 @@ header {
     font-weight: bold;
 }
 
-/* 認証画面：タイトル下の補足説明文 */
-.description {
-    color: #777;
+/* 認証画面：入力欄ラベル（Bootstrap .form-label の独自拡張） */
+.auth-form-label {
     font-size: 14px;
 }
 
-/* フォーム共通：入力欄のラベル文字サイズ */
-.form-label {
-    font-size: 14px;
-}
-
-/* フォーム共通：テキスト入力欄の高さ・枠線デザイン */
-.form-control {
+/* 認証画面：テキスト入力欄（Bootstrap .form-control の独自拡張） */
+.auth-form-control {
     min-height: 46px;
     border-color: #d1d5db;
     border-radius: 9px;
 }
 
-.form-control:focus {
+.auth-form-control:focus {
     border-color: var(--main-blue);
     box-shadow: 0 0 0 3px rgba(66, 169, 232, 0.15);
-}
-
-/* ボタン共通：メインアクションボタンの配色・サイズ */
-.btn-primary {
-    min-height: 46px;
-    background: var(--main-blue);
-    border-color: var(--main-blue);
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.btn-primary:hover {
-    background: var(--hover-blue);
-    border-color: var(--hover-blue);
 }
 
 /* 認証画面：ログイン・新規登録の送信ボタン */
 .auth-submit-btn {
     width: 100%;
+    min-height: 46px;
     background-color: var(--main-blue);
     border-color: var(--main-blue);
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 12px;
     font-size: 16px;
     font-weight: bold;
@@ -195,22 +174,20 @@ header {
     text-decoration: underline;
 }
 
-/* フォーム共通：チェックボックスのデザイン */
-.form-check-input {
+/* 認証画面：チェックボックス（Bootstrap .form-check-input の独自拡張） */
+.auth-check-input {
     cursor: pointer;
 }
 
-.form-check-input:checked {
+.auth-check-input:checked {
     background-color: var(--main-blue);
     border-color: var(--main-blue);
 }
 
 /* 認証画面：スマホ表示 */
 @media (max-width: 480px) {
-    header {
-        padding: 18px 20px;
-    }
 
+    header,
     .auth-header {
         padding: 18px 20px;
     }
@@ -218,12 +195,6 @@ header {
     .login-area,
     .register-area {
         padding: 25px 15px;
-    }
-
-    .login-card .card-body,
-    .register-card .card-body,
-    .certification-card .card-body {
-        padding: 30px 24px !important;
     }
 
     .login-title,
