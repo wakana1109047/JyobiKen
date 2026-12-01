@@ -25,6 +25,7 @@ export default function Register() {
             department: '情報システム科',
             schoolYear: '1',
             email: '',            // 学校のメアド ※必須
+            recoveryEmail: '',     // 任意の復旧用メールアドレス
             password: '',         // パスワード
             passwordConfirm: '',  // 確認用パスワード ※DBに保存しない
             productionEnrolled: false
@@ -37,6 +38,7 @@ export default function Register() {
 
     // 送信時の処理
     const onsubmit = async (data) => {
+        setSubmitError('')
         try {
             await apiRequest('/api/auth/register', {
                 method: 'POST',
@@ -45,7 +47,7 @@ export default function Register() {
                     department: data.department,
                     schoolYear: Number(data.schoolYear),
                     email: data.email,
-                    recoveryEmail: data.recoveryEmail || null,
+                    recoveryEmail: data.recoveryEmail.trim() || null,
                     password: data.password,
                     passwordConfirm: data.passwordConfirm,
                     productionEnrolled: data.productionEnrolled
@@ -149,17 +151,17 @@ export default function Register() {
                             </div>
 
                             {/* 外部メールアドレス */}
-                            {/* <div className="mb-3">
-                                <label htmlFor="email2" className="form-label fw-bold">
+                            <div className="mb-3">
+                                <label htmlFor="recoveryEmail" className="form-label fw-bold">
                                     メールアドレス2<span className="text-danger"> ※任意</span>
                                 </label>
                                 <input
                                     type="email"
-                                    className={`form-control ${errors.email2 ? 'is-invalid' : ''}`}
-                                    id="email2"
+                                    className={`form-control ${errors.recoveryEmail ? 'is-invalid' : ''}`}
+                                    id="recoveryEmail"
                                     placeholder="example@email.com"
                                     autoComplete="email"
-                                    {...register('email2',{
+                                    {...register('recoveryEmail',{
                                         // 多分ここら辺に追加
                                         validate:(value) => {
                                             // 未入力でもOK
@@ -175,9 +177,9 @@ export default function Register() {
                                     })}
                                 />
                                 <div className="invalid-feedback">
-                                    {errors.email2?.message}
+                                    {errors.recoveryEmail?.message}
                                 </div>
-                            </div> */}
+                            </div>
 
                             {/* パスワード */}
                             <div className="mb-3">

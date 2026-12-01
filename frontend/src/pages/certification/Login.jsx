@@ -27,7 +27,10 @@ export default function Login({ onLogin }) {
             await apiRequest('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams(data),
+                body: new URLSearchParams({
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                }),
             })
             const currentUser = await apiRequest('/api/me')
             onLogin(currentUser.account)
