@@ -7,6 +7,12 @@ const grad_options = {
     system: ['1年', '2年']                    // 情報システム科
 }
 
+const departmentNames = {
+    high: '高度情報工学科',
+    synthesis: '総合システム工学科',
+    system: '情報システム科',
+}
+
 export default function Register() {
     const navigate = useNavigate()  // ページ遷移用
 
@@ -23,7 +29,7 @@ export default function Register() {
             department: 'system', // 初期値を「情報システム科」に設定
             grade: '1年',         // 学年
             email: '',            // 学校のメアド　※必須
-            email2: '',           // 連絡用のメアド
+            recoveryEmail: '',           // 連絡用のメアド
             password: '',         // パスワード
             passwordConfirm: '',  // 確認用パスワード　※DBに保存しない
             agreement: false      // 修了研究の有無　※初期値：受講しない
@@ -36,20 +42,31 @@ export default function Register() {
     // 送信時の処理
     const onsubmit = async (data) => {
         try {
+            const csrfResponse = await fetch('/api/auth/csrf')
+
+            if(!csrfResponse.ok){
+                alert('登録の準備に失敗しました')
+                return
+            }
+
+            const csrf = await csrfResponse.json()
+
             // 1. Spring BootのAPIへPOSTリクエストを送信
-            const response = await fetch('http://localhost:8080/api/register', {
+            const response = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    [csrf.headerName]: csrf.token,
                 },
                 body: JSON.stringify({
                     name: data.name,
-                    department: data.department,
-                    grade: data.grade,
+                    department: departmentNames[data.department],
+                    schoolYear: Number.parseInt(data.grade, 10),
                     email: data.email,
-                    email2: data.email2,
+                    recoveryEmail: data.recoveryEmail.trim() || null,
                     password: data.password,
-                    agreement: data.agreement
+                    passwordConfirm: data.passwordConfirm,
+                    productionEnrolled: data.agreement
                 }),
             })
 
@@ -165,16 +182,16 @@ export default function Register() {
 
                             {/* 外部メールアドレス */}
                             <div className="mb-3">
-                                <label htmlFor="email2" className="form-label fw-bold">
+                                <label htmlFor="recoveryEmail" className="form-label fw-bold">
                                     メールアドレス2<span className="text-danger"> ※任意</span>
                                 </label>
                                 <input
                                     type="email"
-                                    className={`form-control ${errors.email2 ? 'is-invalid' : ''}`}
-                                    id="email2"
+                                    className={`form-control ${errors.recoveryEmail ? 'is-invalid' : ''}`}
+                                    id="recoveryEmail"
                                     placeholder="example@email.com"
                                     autoComplete="email"
-                                    {...register('email2',{
+                                    {...register('recoveryEmail',{
                                         // 多分ここら辺に追加
                                         validate:(value) => {
                                             // 未入力でもOK
@@ -190,7 +207,7 @@ export default function Register() {
                                     })}
                                 />
                                 <div className="invalid-feedback">
-                                    {errors.email2?.message}
+                                    {errors.recoveryEmail?.message}
                                 </div>
                             </div>
 
