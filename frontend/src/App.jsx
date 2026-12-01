@@ -136,9 +136,37 @@ export default function App() {
     }, [])
 
     // ログアウト処理
-    const handleLogout = useCallback(() => {
+    const handleLogout = useCallback(async () => {
+        try{
+            const csrfResponse = await fetch('/api/auth/csrf')
+
+            if(!csrfResponse.ok){
+                alert('ログアウトの準備に失敗しました')
+                return
+            }
+
+        const csrf = await csrfResponse.json()
+        
+        // ログアウトの処理
+        const logoutResponse = await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                [csrf.headerName]: csrf.token,
+            },
+        })
+
+        // ログアウト失敗
+        if(!logoutResponse.ok){
+            alert('ログアウトに失敗しました')
+            return
+        }
+
         setUser(null)
-    }, [])
+        } catch (error){
+            console.error('ログアウトの通信エラー:', error)
+            alert('サーバーと通信ができませんでした')
+        }
+    },[])
 
     // 通知を既読にする
     const markAsRead = useCallback((id) => {
