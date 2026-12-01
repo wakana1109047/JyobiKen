@@ -22,11 +22,11 @@ export default function Register() {
             name: '',             // 氏名
             department: 'system', // 初期値を「情報システム科」に設定
             grade: '1年',         // 学年
-            email: '',            // 学校のメアド　※必須
-            email2: '',           // 連絡用のメアド
+            email: '',            // 学校のメアド ※必須
+            // email2: '',           // 連絡用のメアド
             password: '',         // パスワード
-            passwordConfirm: '',  // 確認用パスワード　※DBに保存しない
-            agreement: false      // 修了研究の有無　※初期値：受講しない
+            passwordConfirm: '',  // 確認用パスワード ※DBに保存しない
+            agreement: false      // 修了研究の有無 ※初期値：受講しない
         }
     })
 
@@ -47,7 +47,7 @@ export default function Register() {
                     department: data.department,
                     grade: data.grade,
                     email: data.email,
-                    email2: data.email2,
+                    // email2: data.email2,
                     password: data.password,
                     agreement: data.agreement
                 }),
@@ -142,7 +142,7 @@ export default function Register() {
                             {/* 学校メールアドレス */}
                             <div className="mb-3">
                                 <label htmlFor="email" className="form-label fw-bold">
-                                    メールアドレス1
+                                    メールアドレス
                                 </label>
                                 <input
                                     type="email"
@@ -164,7 +164,7 @@ export default function Register() {
                             </div>
 
                             {/* 外部メールアドレス */}
-                            <div className="mb-3">
+                            {/* <div className="mb-3">
                                 <label htmlFor="email2" className="form-label fw-bold">
                                     メールアドレス2<span className="text-danger"> ※任意</span>
                                 </label>
@@ -192,7 +192,7 @@ export default function Register() {
                                 <div className="invalid-feedback">
                                     {errors.email2?.message}
                                 </div>
-                            </div>
+                            </div> */}
 
                             {/* パスワード */}
                             <div className="mb-3">
