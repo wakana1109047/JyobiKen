@@ -1,20 +1,15 @@
-
 import { useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 
 export default function NotificationDetail({ notifications, onMarkAsRead }) {
     const { id } = useParams();
     const navigate = useNavigate();
-
-    // 画面開時に1度だけ処理を実行するための参照フラグ
     const isExecRef = useRef(false);
 
-    // Appから受け取った通知リストの中から該当するIDのものを検索
     const detail = notifications.find(
         (item) => item.id === Number(id)
     ) || notifications[0];
 
-    // 画面が開いたら自動的に既読フラグを更新
     useEffect(() => {
         if (id && !isExecRef.current) {
             onMarkAsRead(id);
@@ -25,6 +20,13 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
     if (!detail) {
         return (
             <main className="main-content flex-grow-1 page-content">
+                <div className="top-header">
+                    <h1 className="page-title">通知詳細</h1>
+                    <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                        👤 ユーザー
+                    </Link>
+                </div>
+
                 <div className="text-center py-5">
                     <p className="text-secondary">
                         該当する通知が見つかりませんでした。
@@ -44,10 +46,14 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
 
     return (
         <main className="main-content flex-grow-1 page-content">
+            <div className="top-header">
+                <h1 className="page-title">通知詳細</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 ユーザー
+                </Link>
+            </div>
 
             <section className="content-card">
-
-                {/* 戻るボタン */}
                 <button
                     type="button"
                     onClick={() => navigate('/notifications')}
@@ -56,7 +62,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
                     ← 戻る
                 </button>
 
-                {/* 通知タイトル・日時 */}
                 <div className="d-flex align-items-center gap-3 mt-3">
                     <div
                         className="notification-icon bg-secondary-subtle rounded-circle d-flex align-items-center justify-content-center"
@@ -83,7 +88,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
                     </div>
                 </div>
 
-                {/* 通知メッセージ */}
                 <p
                     className="notification-message my-4 text-dark"
                     style={{ lineHeight: '1.8' }}
@@ -91,7 +95,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
                     {detail.message}
                 </p>
 
-                {/* 対象の投稿リンクプレビュー */}
                 <div className="border rounded-3 p-3 bg-light">
                     <h3 className="fs-6 fw-bold mb-3">
                         対象の投稿
@@ -120,7 +123,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
                     </div>
                 </div>
 
-                {/* 通知一覧に戻るボタン */}
                 <div className="text-end mt-4">
                     <button
                         type="button"
@@ -130,7 +132,6 @@ export default function NotificationDetail({ notifications, onMarkAsRead }) {
                         通知一覧に戻る
                     </button>
                 </div>
-
             </section>
         </main>
     );

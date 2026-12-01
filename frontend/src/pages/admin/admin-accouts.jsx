@@ -24,7 +24,12 @@ export default function AdminAccounts() {
 
     return (
         <main className="main-content">
-            <h1 className="page-title">アカウント管理</h1>
+            <div className="top-header">
+                <h1 className="page-title">アカウント管理</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 山田太郎
+                </Link>
+            </div>
 
             <section className="content-card">
                 <label htmlFor="search" className="form-label">アカウント検索</label>

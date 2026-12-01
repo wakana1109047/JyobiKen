@@ -11,14 +11,19 @@ export default function AdminAccountDetail() {
 
     return (
         <main className="main-content">
-            <h1 className="page-title">アカウント詳細</h1>
+            <div className="top-header">
+                <h1 className="page-title">アカウント詳細</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 山田太郎
+                </Link>
+            </div>
 
             <section className="content-card">
                 <Link to="/admin-accounts" className="text-primary text-decoration-none small">
                     ← 戻る
                 </Link>
 
-                <div className="profile">
+                <div className="profile mt-3">
                     <div className="avatar">👤</div>
                     <div className="profile-name">山田花子</div>
                     <div className="subtext">学籍番号：4523109</div>

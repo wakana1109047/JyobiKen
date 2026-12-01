@@ -22,12 +22,10 @@ const INITIAL_BOOKMARKS = [
 export default function MyPage({ user }) {
     const isAdmin = user?.role === 'admin';
 
-    // 管理者は最初から 'bookmarks'、一般ユーザーは 'posts' を初期タブにする
     const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
 
-    // 権限が切り替わった際にも適切なタブに合わせる
     useEffect(() => {
         setActiveTab(isAdmin ? 'bookmarks' : 'posts');
     }, [isAdmin]);
@@ -38,7 +36,12 @@ export default function MyPage({ user }) {
 
     return (
         <main className="main-content">
-            <h1 className="page-title">マイページ</h1>
+            <div className="top-header">
+                <h1 className="page-title">マイページ</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 {user?.name || 'ユーザー'}
+                </Link>
+            </div>
 
             {/* プロフィールカード */}
             <section className="content-card">
@@ -76,7 +79,6 @@ export default function MyPage({ user }) {
             <section className="content-card">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div className="d-flex flex-wrap">
-                        {/* 一般ユーザーの時だけ「投稿一覧」タブを表示 */}
                         {!isAdmin && (
                             <button
                                 type="button"
@@ -96,7 +98,6 @@ export default function MyPage({ user }) {
                         </button>
                     </div>
 
-                    {/* 一般ユーザー かつ 投稿一覧タブの時だけ「＋ 投稿する」ボタンを表示 */}
                     {!isAdmin && activeTab === 'posts' && (
                         <button
                             type="button"
