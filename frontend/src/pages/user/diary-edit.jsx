@@ -1,16 +1,15 @@
-import React, { useState, useRef } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useState } from 'react'; import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 
 export default function DiaryEdit() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const from = searchParams.get('from');
-  const photoInputRef = useRef(null);
+  const from = searchParams.get('from'); // クエリパラメータ ?from=... を取得
 
+  // フォーム入力の状態管理
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [photo, setPhoto] = useState(null);
-
+  const [, setPhoto] = useState(null);
+  // 戻り先ページのルーティング定義
   const pageRoutes = {
     timeline: '/timeline',
     mypage: '/mypage',
@@ -19,26 +18,23 @@ export default function DiaryEdit() {
     'research-detail': '/research-detail',
   };
 
+  // 「← 戻る」ボタンクリック時の処理
   const handleBack = (e) => {
     e.preventDefault();
     if (from && pageRoutes[from]) {
       navigate(pageRoutes[from]);
     } else {
+      // 指定がない場合のデフォルト遷移先
       navigate('/');
     }
   };
 
-  const handleClearPhoto = () => {
-    setPhoto(null);
-    if (photoInputRef.current) {
-      photoInputRef.current.value = '';
-    }
-  };
-
+  // 投稿送信時の処理
   const handleSubmit = (e) => {
     e.preventDefault();
     alert('日誌を投稿しました！');
 
+    // 投稿完了後に元の画面へ戻る（例: タイムラインまたは一覧）
     if (from && pageRoutes[from]) {
       navigate(pageRoutes[from]);
     } else {
@@ -95,26 +91,13 @@ export default function DiaryEdit() {
             <label htmlFor="diary-photo" className="form-label fw-bold small">
               写真
             </label>
-            <div className="input-group">
-              <input
-                ref={photoInputRef}
-                type="file"
-                id="diary-photo"
-                className="form-control"
-                accept="image/*"
-                onChange={(e) => setPhoto(e.target.files[0] || null)}
-              />
-              {photo && (
-                <button
-                  type="button"
-                  className="btn btn-outline-secondary"
-                  onClick={handleClearPhoto}
-                  title="選択を取り消す"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
+            <input
+              type="file"
+              id="diary-photo"
+              className="form-control"
+              accept="image/*"
+              onChange={(e) => setPhoto(e.target.files[0])}
+            />
           </div>
 
           <div className="text-end">
@@ -124,6 +107,7 @@ export default function DiaryEdit() {
           </div>
         </form>
 
+        {/* 完成したものの登録リンク（fromパラメーターを引き継ぎ） */}
         <Link
           to={`/kanpu-register?from=${encodeURIComponent(from || '')}`}
           className="sub-link text-decoration-none small text-primary d-inline-block mt-3"

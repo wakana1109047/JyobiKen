@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../components/DiaryEditModal";
 
@@ -43,29 +43,15 @@ export default function MyPage({ user }) {
                 </Link>
             </div>
 
-            {/* プロフィールカード */}
             <section className="content-card">
                 <div className="d-flex flex-wrap align-items-center gap-3">
                     <div className="profile-icon">👤</div>
 
                     <div className="flex-grow-1">
-                        <h2 className="profile-name mb-1">
-                            {user?.name || '山田太郎'}
-                            {isAdmin && (
-                                <span className="badge bg-secondary ms-2 fs-6 align-middle">
-                                    管理者
-                                </span>
-                            )}
-                        </h2>
+                        <h2 className="profile-name mb-1">山田太郎</h2>
                         <p className="profile-info mb-0">
-                            {isAdmin ? (
-                                <>権限：管理者アカウント</>
-                            ) : (
-                                <>
-                                    学籍番号：123456<br />
-                                    所属：2027年度
-                                </>
-                            )}
+                            学籍番号：123456<br />
+                            所属：2027年度
                         </p>
                     </div>
 
@@ -75,7 +61,6 @@ export default function MyPage({ user }) {
                 </div>
             </section>
 
-            {/* 一覧カード */}
             <section className="content-card">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div className="d-flex flex-wrap">
@@ -91,10 +76,10 @@ export default function MyPage({ user }) {
 
                         <button
                             type="button"
-                            className={`tab-button ${activeTab === 'bookmarks' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('bookmarks')}
+                            className={`tab-button ${activeTab === 'favorites' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('favorites')}
                         >
-                            ブックマーク一覧
+                            お気に入り一覧
                         </button>
                     </div>
 
@@ -109,8 +94,7 @@ export default function MyPage({ user }) {
                     )}
                 </div>
 
-                {/* ================= 投稿一覧（一般ユーザーのみ） ================= */}
-                {!isAdmin && activeTab === 'posts' && (
+                {activeTab === 'posts' && (
                     <div className="row g-3">
                         <div className="col-12 col-sm-6">
                             <article className="border rounded-3 p-3 h-100">
@@ -134,57 +118,25 @@ export default function MyPage({ user }) {
                     </div>
                 )}
 
-                {/* ================= ブックマーク一覧（一般・管理者共通） ================= */}
-                {activeTab === 'bookmarks' && (
-                    bookmarks.length > 0 ? (
-                        <div className="row g-3">
-                            {bookmarks.map((item) => (
-                                <div key={item.id} className="col-12 col-sm-6">
-                                    <article className="border rounded-3 p-3 h-100 d-flex flex-column">
-                                        <div className="post-image">写真</div>
-                                        <div className="text-secondary small mb-1">{item.group}</div>
-                                        <h3 className="post-title">{item.title}</h3>
-                                        <p className="post-description mb-3 flex-grow-1">
-                                            {item.description}
-                                        </p>
-                                        <div className="d-flex justify-content-between align-items-center mt-auto">
-                                            <span className="badge text-bg-light">{item.category}</span>
-                                            <div className="d-flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-secondary btn-sm"
-                                                    onClick={() => handleRemoveBookmark(item.id)}
-                                                >
-                                                    解除
-                                                </button>
-                                                <Link
-                                                    to={isAdmin ? '/admin-research-detail?from=mypage' : '/research-detail?from=mypage'}
-                                                    className="btn btn-primary btn-sm"
-                                                >
-                                                    詳細
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    </article>
-                                </div>
-                            ))}
+                {activeTab === 'favorites' && (
+                    <div className="row g-3">
+                        <div className="col-12 col-sm-6">
+                            <article className="border rounded-3 p-3 h-100">
+                                <div className="post-image">写真</div>
+                                <h3 className="post-title">お気に入りの研究</h3>
+                                <p className="post-description mb-0">保存した卒業研究</p>
+                            </article>
                         </div>
-                    ) : (
-                        <p className="text-secondary text-center py-4 mb-0">
-                            ブックマークした卒業研究はありません。
-                        </p>
-                    )
+                    </div>
                 )}
             </section>
 
-            {/* モーダル表示（一般ユーザー用） */}
-            {!isAdmin && (
-                <DiaryEditModal
-                    isOpen={isModalOpen}
-                    onClose={() => setIsModalOpen(false)}
-                    from="mypage"
-                />
-            )}
+            {/* モーダル表示 */}
+            <DiaryEditModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                from="mypage"
+            />
         </main>
     );
 }
