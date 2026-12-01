@@ -22,11 +22,11 @@ export default function Register() {
             name: '',             // 氏名
             department: 'system', // 初期値を「情報システム科」に設定
             grade: '1年',         // 学年
-            email: '',            // 学校のメアド　※必須
+            email: '',            // 学校のメアド ※必須
             // email2: '',           // 連絡用のメアド
             password: '',         // パスワード
-            passwordConfirm: '',  // 確認用パスワード　※DBに保存しない
-            // agreement: false      // 修了研究の有無　※初期値：受講しない
+            passwordConfirm: '',  // 確認用パスワード ※DBに保存しない
+            agreement: false      // 修了研究の有無 ※初期値：受講しない
         }
     })
 
@@ -47,7 +47,7 @@ export default function Register() {
                     department: data.department,
                     grade: data.grade,
                     email: data.email,
-                    email2: data.email2,
+                    // email2: data.email2,
                     password: data.password,
                     agreement: data.agreement
                 }),
@@ -164,35 +164,35 @@ export default function Register() {
                             </div>
 
                             {/* 外部メールアドレス */}
-                            {/*<div className="mb-3">*/}
-                            {/*    <label htmlFor="email2" className="form-label fw-bold">*/}
-                            {/*        メールアドレス2<span className="text-danger"> ※任意</span>*/}
-                            {/*    </label>*/}
-                            {/*    <input*/}
-                            {/*        type="email"*/}
-                            {/*        className={`form-control ${errors.email2 ? 'is-invalid' : ''}`}*/}
-                            {/*        id="email2"*/}
-                            {/*        placeholder="example@email.com"*/}
-                            {/*        autoComplete="email"*/}
-                            {/*        {...register('email2',{*/}
-                            {/*            // 多分ここら辺に追加*/}
-                            {/*            validate:(value) => {*/}
-                            {/*                // 未入力でもOK*/}
-                            {/*                if(!value)*/}
-                            {/*                    return true*/}
-                            {/*                // ブラウザの標準的なメアド形式か関数でチェック*/}
-                            {/*                const tempInput = document.createElement('input');*/}
-                            {/*                tempInput.type = 'email'*/}
-                            {/*                tempInput.value = value*/}
+                            {/* <div className="mb-3">
+                                <label htmlFor="email2" className="form-label fw-bold">
+                                    メールアドレス2<span className="text-danger"> ※任意</span>
+                                </label>
+                                <input
+                                    type="email"
+                                    className={`form-control ${errors.email2 ? 'is-invalid' : ''}`}
+                                    id="email2"
+                                    placeholder="example@email.com"
+                                    autoComplete="email"
+                                    {...register('email2',{
+                                        // 多分ここら辺に追加
+                                        validate:(value) => {
+                                            // 未入力でもOK
+                                            if(!value)
+                                                return true
+                                            // ブラウザの標準的なメアド形式か関数でチェック
+                                            const tempInput = document.createElement('input');
+                                            tempInput.type = 'email'
+                                            tempInput.value = value
 
-                            {/*                return tempInput.checkValidity() || '正しいメールアドレスの形式で入力してください'*/}
-                            {/*            }*/}
-                            {/*        })}*/}
-                            {/*    />*/}
-                            {/*    <div className="invalid-feedback">*/}
-                            {/*        {errors.email2?.message}*/}
-                            {/*    </div>*/}
-                            {/*</div>*/}
+                                            return tempInput.checkValidity() || '正しいメールアドレスの形式で入力してください'
+                                        }
+                                    })}
+                                />
+                                <div className="invalid-feedback">
+                                    {errors.email2?.message}
+                                </div>
+                            </div> */}
 
                             {/* パスワード */}
                             <div className="mb-3">
