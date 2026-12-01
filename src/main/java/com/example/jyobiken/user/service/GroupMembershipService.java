@@ -1,6 +1,6 @@
 package com.example.jyobiken.user.service;
 
-import com.example.jyobiken.user.dto.GroupMembershipResponse;
+import com.example.jyobiken.user.dto.GroupMemberResponse;
 import com.example.jyobiken.user.dto.GroupMemberAddRequest;
 import com.example.jyobiken.user.entity.GroupRole;
 import com.example.jyobiken.user.exception.BusinessRuleException;
@@ -94,7 +94,7 @@ public class GroupMembershipService {
         return groupMembershipRepository.updateRole(groupId, targetUserId, role);
     }
 
-    public List<GroupMembershipResponse> findByUserId(Long userId, Authentication authentication){
+    public List<GroupMemberResponse> findByUserId(Long userId, Authentication authentication){
         if (!groupAuthorizationService.isApplicationAdmin(authentication)
                 && !groupAuthorizationService.currentUserId(authentication).equals(userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only view your own memberships.");

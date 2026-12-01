@@ -1,7 +1,7 @@
 package com.example.jyobiken.user.controller;
 
 import com.example.jyobiken.user.dto.GroupMemberAddRequest;
-import com.example.jyobiken.user.dto.GroupMembershipResponse;
+import com.example.jyobiken.user.dto.GroupMemberResponse;
 import com.example.jyobiken.user.dto.GroupRoleUpdateRequest;
 import com.example.jyobiken.user.service.GroupMembershipService;
 import jakarta.validation.Valid;
@@ -50,7 +50,7 @@ public class GroupMembershipController {
 
     //所属グループ取得
     @GetMapping("/user/{userId}")
-    public List<GroupMembershipResponse> findByUserId(
+    public List<GroupMemberResponse> findByUserId(
             @PathVariable Long userId,
             Authentication authentication){
         return groupMembershipService.findByUserId(userId, authentication);

@@ -18,7 +18,7 @@ public interface GroupMapper {
             created_at AS createdAt,
             updated_at AS updatedAt
         FROM groups
-        WHERE LOWER(status) <> 'deleted'
+        WHERE status <> 'deleted'
         ORDER BY id
     """)
     List<Group> findAll();
@@ -61,7 +61,7 @@ public interface GroupMapper {
             description = #{description},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
-          AND LOWER(status) <> 'deleted'
+          AND status <> 'deleted'
     """)
     int update(Group group);
 
@@ -70,7 +70,7 @@ public interface GroupMapper {
         SET status = #{status},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}
-          AND LOWER(status) <> 'deleted'
+          AND status <> 'deleted'
     """)
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 }

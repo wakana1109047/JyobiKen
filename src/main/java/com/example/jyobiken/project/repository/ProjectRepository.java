@@ -105,7 +105,7 @@ public class ProjectRepository {
 
     public boolean isActiveGroup(Long groupId) {
         return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
-                "SELECT EXISTS(SELECT 1 FROM groups WHERE id = ? AND LOWER(status) = 'active')",
+                "SELECT EXISTS(SELECT 1 FROM groups WHERE id = ? AND status = 'active')",
                 Boolean.class,
                 groupId));
     }
@@ -122,7 +122,7 @@ public class ProjectRepository {
                 ? """
                   SELECT g.id, g.name
                   FROM groups g
-                  WHERE LOWER(g.status) = 'active'
+                  WHERE g.status = 'active'
                     AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.group_id = g.id)
                   ORDER BY g.name
                   """
@@ -130,7 +130,7 @@ public class ProjectRepository {
                   SELECT g.id, g.name
                   FROM groups g
                   JOIN group_members gm ON gm.group_id = g.id
-                  WHERE gm.user_id = ? AND LOWER(g.status) = 'active'
+                  WHERE gm.user_id = ? AND g.status = 'active'
                     AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.group_id = g.id)
                   ORDER BY g.name
                   """;
@@ -182,7 +182,7 @@ public class ProjectRepository {
                 FROM group_members gm
                 JOIN users u ON u.id = gm.user_id
                 WHERE gm.group_id = ?
-                ORDER BY CASE WHEN LOWER(gm.role) = 'leader' THEN 0 ELSE 1 END, u.name
+                ORDER BY CASE WHEN gm.role = 'leader' THEN 0 ELSE 1 END, u.name
                 """,
                 (rs, row) -> new ProjectMemberResponse(
                         rs.getLong("id"),
@@ -201,7 +201,7 @@ public class ProjectRepository {
                 JOIN users u ON u.id = gm.user_id
                 WHERE gm.group_id IN (%s)
                 ORDER BY gm.group_id,
-                         CASE WHEN LOWER(gm.role) = 'leader' THEN 0 ELSE 1 END,
+                         CASE WHEN gm.role = 'leader' THEN 0 ELSE 1 END,
                          u.name
                 """.formatted(placeholders(groupIds.size())),
                 rs -> {

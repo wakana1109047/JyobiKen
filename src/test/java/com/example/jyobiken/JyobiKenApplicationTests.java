@@ -70,21 +70,22 @@ class JyobiKenApplicationTests {
     @BeforeEach
     void createLoginTestUser() {
         testGroupIds.clear();
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", EMAIL);
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", ADMIN_EMAIL);
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", GROUP_MEMBER_EMAIL);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", EMAIL);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", ADMIN_EMAIL);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", GROUP_MEMBER_EMAIL);
         jdbcTemplate.update(
-                "INSERT INTO app_user (name, email, password_hash) VALUES (?, ?, ?)",
+                "INSERT INTO users (name, email, password_hash, department) VALUES (?, ?, ?, ?)",
                 "Login Test",
                 EMAIL,
-                passwordEncoder.encode(PASSWORD));
+                passwordEncoder.encode(PASSWORD),
+                "情報システム科");
         jdbcTemplate.update(
-                "INSERT INTO app_user (name, email, password_hash, user_type) VALUES (?, ?, ?, 'ADMIN')",
+                "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')",
                 "Login Admin",
                 ADMIN_EMAIL,
                 passwordEncoder.encode(PASSWORD));
         jdbcTemplate.update(
-                "INSERT INTO app_user (name, email, password_hash) VALUES (?, ?, ?)",
+                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
                 "Group Member",
                 GROUP_MEMBER_EMAIL,
                 passwordEncoder.encode(PASSWORD));
@@ -92,11 +93,13 @@ class JyobiKenApplicationTests {
 
     @AfterEach
     void removeLoginTestUser() {
-        testGroupIds.forEach(groupId ->
-                jdbcTemplate.update("DELETE FROM research_group WHERE id = ?", groupId));
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", EMAIL);
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", ADMIN_EMAIL);
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", GROUP_MEMBER_EMAIL);
+        testGroupIds.forEach(groupId -> {
+            jdbcTemplate.update("DELETE FROM group_members WHERE group_id = ?", groupId);
+            jdbcTemplate.update("DELETE FROM groups WHERE id = ?", groupId);
+        });
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", EMAIL);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", ADMIN_EMAIL);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", GROUP_MEMBER_EMAIL);
     }
 
     @Test
@@ -136,13 +139,13 @@ class JyobiKenApplicationTests {
 
     @Test
     void studentCannotManageUsers() throws Exception {
-        mockMvc.perform(get("/api/users").with(user(EMAIL).roles("GENERAL_STUDENT")))
+        mockMvc.perform(get("/api/users").with(user(EMAIL).roles("STUDENT")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void adminAccountManagementPageIsRestrictedToAdmins() throws Exception {
-        mockMvc.perform(get("/admin-accounts.html").with(user(EMAIL).roles("GENERAL_STUDENT")))
+        mockMvc.perform(get("/admin-accounts.html").with(user(EMAIL).roles("STUDENT")))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/admin-accounts.html").with(user(ADMIN_EMAIL).roles("ADMIN")))
@@ -159,15 +162,15 @@ class JyobiKenApplicationTests {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"userType":"RESEARCH_STUDENT","accountStatus":"ACTIVE","expiresAt":null}
+                                {"studentStage":"RESEARCH","userRole":"STUDENT","accountStatus":"ACTIVE","expiresAt":null}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("\"userType\":\"RESEARCH_STUDENT\"")));
+                .andExpect(content().string(containsString("\"studentStage\":\"RESEARCH\"")));
 
         assertEquals(
-                "RESEARCH_STUDENT",
+                "research",
                 jdbcTemplate.queryForObject(
-                        "SELECT user_type FROM app_user WHERE email = ?",
+                        "SELECT student_stage FROM users WHERE email = ?",
                         String.class,
                         EMAIL));
         assertEquals(
@@ -180,7 +183,7 @@ class JyobiKenApplicationTests {
 
     @Test
     void suspendedAccountCannotLogIn() throws Exception {
-        jdbcTemplate.update("UPDATE app_user SET account_status = 'SUSPENDED' WHERE email = ?", EMAIL);
+        jdbcTemplate.update("UPDATE users SET status = 'suspended' WHERE email = ?", EMAIL);
 
         mockMvc.perform(post("/api/auth/login")
                         .with(csrf())
@@ -193,7 +196,7 @@ class JyobiKenApplicationTests {
     @Test
     void expiredAccountCannotLogIn() throws Exception {
         jdbcTemplate.update(
-                "UPDATE app_user SET user_type = 'ALUMNI', expires_at = ? WHERE email = ?",
+                "UPDATE users SET student_stage = 'graduated', expires_at = ? WHERE email = ?",
                 LocalDate.now().minusDays(1),
                 EMAIL);
 
@@ -207,24 +210,27 @@ class JyobiKenApplicationTests {
 
     @Test
     void publicRegistrationCannotAssignAdminRole() throws Exception {
-        String newEmail = "registration-" + UUID.randomUUID() + "@example.com";
-        mockMvc.perform(post("/register")
+        String newEmail = "registration-" + UUID.randomUUID() + "@morijyobi.ac.jp";
+        mockMvc.perform(post("/api/auth/register")
                         .with(csrf())
-                        .param("name", "New Student")
-                        .param("email", newEmail)
-                        .param("password", "ValidPassword123!")
-                        .param("password-confirm", "ValidPassword123!")
-                        .param("userType", "ADMIN"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?registered"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"New Student","department":"情報システム科","schoolYear":1,
+                                 "email":"%s","password":"ValidPassword123!","passwordConfirm":"ValidPassword123!",
+                                 "productionEnrolled":true}
+                                """.formatted(newEmail)))
+                .andExpect(status().isCreated());
 
         assertEquals(
-                "GENERAL_STUDENT",
+                "student",
                 jdbcTemplate.queryForObject(
-                        "SELECT user_type FROM app_user WHERE email = ?",
+                        "SELECT role FROM users WHERE email = ?",
                         String.class,
                         newEmail));
-        jdbcTemplate.update("DELETE FROM app_user WHERE email = ?", newEmail);
+        jdbcTemplate.update(
+                "DELETE FROM production_enrollments WHERE user_id = (SELECT id FROM users WHERE email = ?)",
+                newEmail);
+        jdbcTemplate.update("DELETE FROM users WHERE email = ?", newEmail);
     }
 
     @Test // アカウントが停止状態の時のテスト
@@ -238,7 +244,7 @@ class JyobiKenApplicationTests {
         MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
         assertNotNull(session);
 
-        jdbcTemplate.update("UPDATE app_user SET account_status = 'SUSPENDED' WHERE email = ?", EMAIL);
+        jdbcTemplate.update("UPDATE users SET status = 'suspended' WHERE email = ?", EMAIL);
 
         mockMvc.perform(get("/api/me").session(session))
                 .andExpect(status().isUnauthorized())
@@ -254,30 +260,49 @@ class JyobiKenApplicationTests {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"userType":"ADMIN","accountStatus":"SUSPENDED","expiresAt":null}
+                                {"studentStage":null,"userRole":"ADMIN","accountStatus":"SUSPENDED","expiresAt":null}
                                 """))
                 .andExpect(status().isConflict());
     }
 
     @Test
-    void groupRoleIsStoredSeparatelyFromUserType() {
+    void groupRoleIsStoredLowercaseAndReadAsEnum() {
         String groupName = "role-test-" + UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO research_group (name) VALUES (?)", groupName);
+        jdbcTemplate.update("INSERT INTO groups (name, created_by) VALUES (?, ?)", groupName, testUserId());
         Long groupId = jdbcTemplate.queryForObject(
-                "SELECT id FROM research_group WHERE name = ?",
+                "SELECT id FROM groups WHERE name = ?",
                 Long.class,
                 groupName);
         testGroupIds.add(groupId);
         Long userId = jdbcTemplate.queryForObject(
-                "SELECT id FROM app_user WHERE email = ?",
+                "SELECT id FROM users WHERE email = ?",
                 Long.class,
                 EMAIL);
 
-        groupMemberRepository.addMember(groupId, userId, GroupRole.LEADER);
+        groupMembershipRepository.addMember(groupId, userId, GroupRole.LEADER);
 
         assertEquals(
+                "leader",
+                jdbcTemplate.queryForObject(
+                        "SELECT role FROM group_members WHERE group_id = ? AND user_id = ?",
+                        String.class,
+                        groupId,
+                        userId));
+        assertEquals(
                 GroupRole.LEADER,
-                groupMemberRepository.findRole(groupId, userId).orElseThrow());
+                groupMembershipRepository.findRole(groupId, userId).orElseThrow());
+        assertEquals(
+                GroupRole.LEADER,
+                groupMembershipRepository.findByUserId(userId).get(0).role());
+
+        groupMembershipRepository.updateRole(groupId, userId, GroupRole.MEMBER);
+        assertEquals(
+                "member",
+                jdbcTemplate.queryForObject(
+                        "SELECT role FROM group_members WHERE group_id = ? AND user_id = ?",
+                        String.class,
+                        groupId,
+                        userId));
     }
 
     @Test
@@ -285,7 +310,7 @@ class JyobiKenApplicationTests {
         String groupName = "new-" + UUID.randomUUID();
 
         mockMvc.perform(post("/api/groups")
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -294,14 +319,14 @@ class JyobiKenApplicationTests {
                 .andExpect(status().isOk());
 
         Long groupId = jdbcTemplate.queryForObject(
-                "SELECT id FROM research_group WHERE name = ?",
+                "SELECT id FROM groups WHERE name = ?",
                 Long.class,
                 groupName);
         testGroupIds.add(groupId);
         assertEquals(
                 testUserId(),
                 jdbcTemplate.queryForObject(
-                        "SELECT created_by FROM research_group WHERE id = ?", Long.class, groupId));
+                        "SELECT created_by FROM groups WHERE id = ?", Long.class, groupId));
         assertEquals(
                 GroupRole.LEADER,
                 groupMembershipRepository.findRole(groupId, testUserId()).orElseThrow());
@@ -313,7 +338,7 @@ class JyobiKenApplicationTests {
         groupMembershipRepository.addMember(groupId, groupMemberId(), GroupRole.MEMBER);
 
         mockMvc.perform(post("/api/group-memberships/{groupId}", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -326,7 +351,7 @@ class JyobiKenApplicationTests {
                 groupMembershipRepository.findRole(groupId, testAdminId()).orElseThrow());
 
         mockMvc.perform(post("/api/group-memberships/{groupId}", groupId)
-                        .with(user(GROUP_MEMBER_EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(GROUP_MEMBER_EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -358,7 +383,7 @@ class JyobiKenApplicationTests {
         Long groupId = createGroupWithRole(GroupRole.ADMIN);
 
         mockMvc.perform(put("/api/groups/{id}", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -367,7 +392,7 @@ class JyobiKenApplicationTests {
                 .andExpect(status().isOk());
 
         mockMvc.perform(post("/api/group-memberships/{groupId}", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -381,7 +406,7 @@ class JyobiKenApplicationTests {
         Long groupId = createGroupWithRole(GroupRole.LEADER);
 
         mockMvc.perform(delete("/api/group-memberships/{groupId}/{userId}", groupId, testUserId())
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf()))
                 .andExpect(status().isConflict());
 
@@ -393,17 +418,17 @@ class JyobiKenApplicationTests {
         Long groupId = createGroupWithRole(GroupRole.LEADER);
 
         mockMvc.perform(post("/api/groups/{id}/end", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf()))
                 .andExpect(status().isOk());
 
         assertEquals(
                 "ended",
                 jdbcTemplate.queryForObject(
-                        "SELECT status FROM research_group WHERE id = ?", String.class, groupId));
+                        "SELECT status FROM groups WHERE id = ?", String.class, groupId));
 
         mockMvc.perform(post("/api/group-memberships/{groupId}", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -417,18 +442,18 @@ class JyobiKenApplicationTests {
         Long groupId = createGroupWithRole(GroupRole.LEADER);
 
         mockMvc.perform(delete("/api/groups/{id}", groupId)
-                        .with(user(EMAIL).roles("GENERAL_STUDENT"))
+                        .with(user(EMAIL).roles("STUDENT"))
                         .with(csrf()))
                 .andExpect(status().isOk());
 
         assertEquals(
                 "deleted",
                 jdbcTemplate.queryForObject(
-                        "SELECT status FROM research_group WHERE id = ?", String.class, groupId));
+                        "SELECT status FROM groups WHERE id = ?", String.class, groupId));
         assertEquals(
                 0,
                 jdbcTemplate.queryForObject(
-                        "SELECT COUNT(*) FROM research_group WHERE id = ? AND LOWER(status) <> 'deleted'",
+                        "SELECT COUNT(*) FROM groups WHERE id = ? AND status <> 'deleted'",
                         Integer.class,
                         groupId));
     }
@@ -436,17 +461,17 @@ class JyobiKenApplicationTests {
     @Test
     void currentUserEndpointShowsAccountTypeAndGroupRole() throws Exception {
         String groupName = "current-user-" + UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO research_group (name) VALUES (?)", groupName);
+        jdbcTemplate.update("INSERT INTO groups (name, created_by) VALUES (?, ?)", groupName, testUserId());
         Long groupId = jdbcTemplate.queryForObject(
-                "SELECT id FROM research_group WHERE name = ?",
+                "SELECT id FROM groups WHERE name = ?",
                 Long.class,
                 groupName);
         testGroupIds.add(groupId);
         groupMemberRepository.addMember(groupId, testUserId(), GroupRole.LEADER);
 
-        mockMvc.perform(get("/api/me").with(user(EMAIL).roles("GENERAL_STUDENT")))
+        mockMvc.perform(get("/api/me").with(user(EMAIL).roles("STUDENT")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("\"userType\":\"GENERAL_STUDENT\"")))
+                .andExpect(content().string(containsString("\"role\":\"STUDENT\"")))
                 .andExpect(content().string(containsString("\"role\":\"LEADER\"")))
                 .andExpect(content().string(containsString(groupName)));
     }
@@ -486,21 +511,21 @@ class JyobiKenApplicationTests {
 
     private Long testUserId() {
         return jdbcTemplate.queryForObject(
-                "SELECT id FROM app_user WHERE email = ?",
+                "SELECT id FROM users WHERE email = ?",
                 Long.class,
                 EMAIL);
     }
 
     private Long testAdminId() {
         return jdbcTemplate.queryForObject(
-                "SELECT id FROM app_user WHERE email = ?",
+                "SELECT id FROM users WHERE email = ?",
                 Long.class,
                 ADMIN_EMAIL);
     }
 
     private Long groupMemberId() {
         return jdbcTemplate.queryForObject(
-                "SELECT id FROM app_user WHERE email = ?",
+                "SELECT id FROM users WHERE email = ?",
                 Long.class,
                 GROUP_MEMBER_EMAIL);
     }
@@ -508,11 +533,11 @@ class JyobiKenApplicationTests {
     private Long createGroupWithRole(GroupRole role) {
         String groupName = "g-" + UUID.randomUUID();
         jdbcTemplate.update(
-                "INSERT INTO research_group (name, created_by) VALUES (?, ?)",
+                "INSERT INTO groups (name, created_by) VALUES (?, ?)",
                 groupName,
                 testUserId());
         Long groupId = jdbcTemplate.queryForObject(
-                "SELECT id FROM research_group WHERE name = ?",
+                "SELECT id FROM groups WHERE name = ?",
                 Long.class,
                 groupName);
         testGroupIds.add(groupId);
