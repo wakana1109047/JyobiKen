@@ -24,7 +24,9 @@ export default function AdminAccounts() {
 
     return (
         <main className="main-content">
-            <h1 className="page-title">アカウント管理</h1>
+            <div className="top-header">
+                <h1 className="page-title">アカウント管理</h1>
+            </div>
 
             <section className="content-card">
                 <label htmlFor="search" className="form-label">アカウント検索</label>

@@ -1,8 +1,12 @@
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { apiRequest } from "../../api"
 
 export default function Login({ onLogin }) {
     const navigate = useNavigate() // ページ遷移用
+    const location = useLocation()
+    const [submitError, setSubmitError] = useState('')
 
     // React Hook Form の初期化
     const {
@@ -16,61 +20,24 @@ export default function Login({ onLogin }) {
         },
     })
 
-    // constで処理
     // 送信（バリデーション成功時）の処理
     const onsubmit = async (data) => {
-        const response = await fetch('/api/auth/csrf')
-
-        if(!response.ok){
-            alert('ログインの準備に失敗しました')
-            return
+        setSubmitError('')
+        try {
+            await apiRequest('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                }),
+            })
+            const currentUser = await apiRequest('/api/me')
+            onLogin(currentUser.account)
+            navigate('/', { replace: true })
+        } catch (error) {
+            setSubmitError(error.message)
         }
-
-        const csrf = await response.json()
-        console.log('CSRF取得結果:', csrf)
-        
-        // ログイン結果をコンソールに出す
-        // 成功204, 未登録401
-        const loginResponse = await fetch('/api/auth/login', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                [csrf.headerName]: csrf.token,
-            },
-            body: new URLSearchParams({
-                email: data.email.trim().toLowerCase(),
-                password: data.password,
-            }),
-        })
-        console.log('ログイン結果:', loginResponse.status)
-        // ログインしたユーザーの情報を取得
-        if(!loginResponse.ok){
-            alert('ログインに失敗しました')
-            return
-        }
-
-        const meResponse = await fetch('/api/me')
-
-        // HTTPステータスが成功以外の場合処理を止める
-        if(!meResponse.ok){
-            alert('本人情報を取得できませんでした')
-            return
-        }
-
-        const me = await meResponse.json()
-        console.log('本人情報:', me)
-
-        onLogin({
-            ...me.account,
-            role: me.account.role.toLowerCase(),
-        })
-
-        navigate('/')
-    }
-
-    // エラー時の処理（デバッグ用）
-    const onerror = (error) => {
-        console.log('フォームエラー:', error)
     }
 
     return (
@@ -86,7 +53,11 @@ export default function Login({ onLogin }) {
                             アカウントにログインしてください
                         </p>
 
-                        <form id="loginForm" onSubmit={handleSubmit(onsubmit, onerror)} noValidate>
+                        {location.state?.message && (
+                            <div className="alert alert-success" role="status">{location.state.message}</div>
+                        )}
+                        {submitError && <div className="alert alert-danger" role="alert">{submitError}</div>}
+                        <form id="loginForm" onSubmit={handleSubmit(onsubmit)} noValidate>
                             {/* メールアドレス */}
                             <div className="mb-4">
                                 <label htmlFor="email" className="form-label fw-bold">
@@ -101,7 +72,7 @@ export default function Login({ onLogin }) {
                                     {...register('email', {
                                         required: 'メールアドレスは必須です',
                                         pattern: {
-                                            value: /^[a-z]\.[a-z]{1,20}\.sys\d+@morijyobi\.ac\.jp$/i,
+                                            value: /^[^@\s]+@morijyobi\.ac\.jp$/i,
                                             message: '学校のメールアドレスを入力してください'
                                         }
                                     })}

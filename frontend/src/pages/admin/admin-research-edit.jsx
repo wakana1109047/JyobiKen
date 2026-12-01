@@ -26,7 +26,9 @@ export default function AdminResearchEdit() {
 
     return (
         <main className="main-content flex-grow-1 page-content">
-            <h1 className="page-title">詳細編集</h1>
+            <div className="top-header">
+                <h1 className="page-title">詳細編集</h1>
+            </div>
 
             <section className="content-card">
                 <Link to="/admin-research-detail" className="text-primary text-decoration-none small">

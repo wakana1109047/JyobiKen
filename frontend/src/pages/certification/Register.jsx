@@ -1,16 +1,12 @@
 import { Link, useNavigate } from "react-router-dom"
-import { useForm } from "react-hook-form"
+import { useState } from "react"
+import { useForm, useWatch } from "react-hook-form"
+import { apiRequest } from "../../api"
 
 const grad_options = {
-    high: ['1年', '2年', '3年', '4年'],       // 高度情報工学科
-    synthesis: ['1年', '2年', '3年'],         // 総合システム科
-    system: ['1年', '2年']                    // 情報システム科
-}
-
-const departmentNames = {
-    high: '高度情報工学科',
-    synthesis: '総合システム工学科',
-    system: '情報システム科',
+    '高度情報工学科': ['1', '2', '3', '4'],
+    '総合システム工学科': ['1', '2', '3'],
+    '情報システム科': ['1', '2']
 }
 
 export default function Register() {
@@ -21,72 +17,46 @@ export default function Register() {
         register,
         handleSubmit,
         getValues,
-        watch,    // watch を追加して学科の選択状態を監視
+        control,
         formState: { errors },
     } = useForm({
         defaultValues: {
             name: '',             // 氏名
-            department: 'system', // 初期値を「情報システム科」に設定
-            grade: '1年',         // 学年
-            email: '',            // 学校のメアド　※必須
-            recoveryEmail: '',           // 連絡用のメアド
+            department: '情報システム科',
+            schoolYear: '1',
+            email: '',            // 学校のメアド ※必須
+            recoveryEmail: '',     // 任意の復旧用メールアドレス
             password: '',         // パスワード
-            passwordConfirm: '',  // 確認用パスワード　※DBに保存しない
-            agreement: false      // 修了研究の有無　※初期値：受講しない
+            passwordConfirm: '',  // 確認用パスワード ※DBに保存しない
+            productionEnrolled: false
         }
     })
 
     // 選択の学科をリアルタイム表示
-    const selectedDepartment = watch('department')
+    const selectedDepartment = useWatch({ control, name: 'department' })
+    const [submitError, setSubmitError] = useState('')
 
     // 送信時の処理
     const onsubmit = async (data) => {
+        setSubmitError('')
         try {
-            const csrfResponse = await fetch('/api/auth/csrf')
-
-            if(!csrfResponse.ok){
-                alert('登録の準備に失敗しました')
-                return
-            }
-
-            const csrf = await csrfResponse.json()
-
-            // 1. Spring BootのAPIへPOSTリクエストを送信
-            const response = await fetch('/api/auth/register', {
+            await apiRequest('/api/auth/register', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    [csrf.headerName]: csrf.token,
-                },
                 body: JSON.stringify({
                     name: data.name,
-                    department: departmentNames[data.department],
-                    schoolYear: Number.parseInt(data.grade, 10),
+                    department: data.department,
+                    schoolYear: Number(data.schoolYear),
                     email: data.email,
                     recoveryEmail: data.recoveryEmail.trim() || null,
                     password: data.password,
                     passwordConfirm: data.passwordConfirm,
-                    productionEnrolled: data.agreement
+                    productionEnrolled: data.productionEnrolled
                 }),
             })
-
-            // 2. サーバからのレスポンス結果をチェック
-            if (response.ok) {
-                console.log('登録成功！')
-                navigate('/login') // 登録成功後はログイン画面へ移動
-            } else {
-                console.error('登録失敗 ステータスコード：', response.status)
-                alert('登録に失敗しました。入力内容を確認してください')
-            }
+            navigate('/login', { state: { message: 'アカウントを作成しました。ログインしてください。' } })
         } catch (error) {
-            console.error('通信エラー：', error)
-            alert('サーバとの通信に失敗しました')
+            setSubmitError(error.message)
         }
-    }
-
-    // エラーの処理
-    const onerror = (error) => {
-        console.log('フォームエラー', error)
     }
 
     return (
@@ -103,7 +73,7 @@ export default function Register() {
                             必要な情報を入力して登録してください
                         </p>
 
-                        <form id="registerForm" onSubmit={handleSubmit(onsubmit, onerror)} noValidate>
+                        <form id="registerForm" onSubmit={handleSubmit(onsubmit)} noValidate>
                             {/* 氏名 */}
                             <div className="mb-3">
                                 <label htmlFor="name" className="form-label fw-bold">
@@ -132,24 +102,24 @@ export default function Register() {
                                         id="department"
                                         {...register('department')}
                                     >
-                                        <option value="high">高度情報工学科</option>
-                                        <option value="synthesis">総合システム科</option>
-                                        <option value="system">情報システム科</option>
+                                                    <option value="高度情報工学科">高度情報工学科</option>
+                                                    <option value="総合システム工学科">総合システム工学科</option>
+                                                    <option value="情報システム科">情報システム科</option>
                                     </select>
                                 </div>
                                 {/* 学年 */}
                                 <div className="col-md-6">
-                                    <label htmlFor="grade" className="form-label fw-bold">学年</label>
+                                    <label htmlFor="schoolYear" className="form-label fw-bold">学年</label>
                                     <select
                                         className="form-select"
-                                        id="grade"
-                                        {...register('grade', {
+                                        id="schoolYear"
+                                        {...register('schoolYear', {
                                             required: '学年を選択してください'
                                         })}
                                     >
                                         {grad_options[selectedDepartment]?.map((gradeOption) => (
                                             <option key={gradeOption} value={gradeOption}>
-                                                {gradeOption}
+                                                {gradeOption}年
                                             </option>
                                         ))}
                                     </select>
@@ -159,7 +129,7 @@ export default function Register() {
                             {/* 学校メールアドレス */}
                             <div className="mb-3">
                                 <label htmlFor="email" className="form-label fw-bold">
-                                    メールアドレス1
+                                    メールアドレス
                                 </label>
                                 <input
                                     type="email"
@@ -170,7 +140,7 @@ export default function Register() {
                                     {...register('email', {
                                         required: 'メールは必須です',
                                         pattern: {
-                                            value: /^[a-z]\.[a-z]{1,20}\.sys\d+@morijyobi\.ac\.jp$/i,
+                                            value: /^[^@\s]+@morijyobi\.ac\.jp$/i,
                                             message: '学校のメールアドレスを入力してください'
                                         }
                                     })}
@@ -227,6 +197,10 @@ export default function Register() {
                                         minLength: {
                                             value: 8,
                                             message: 'パスワードは8文字以上で入力してください'
+                                        },
+                                        pattern: {
+                                            value: /^(?=.*[A-Za-z])(?=.*[0-9]).*$/,
+                                            message: 'パスワードには英字と数字を両方含めてください'
                                         }
                                     })}
                                 />
@@ -257,20 +231,20 @@ export default function Register() {
                                 </div>
                             </div>
 
-                            {/* 修了制作の確認 */}
                             <div className="form-check my-4">
                                 <input
                                     type="checkbox"
                                     className="form-check-input"
-                                    id="agreement"
-                                    {...register('agreement')}
+                                    id="productionEnrolled"
+                                    {...register('productionEnrolled')}
                                 />
-                                <label className="form-check-label" htmlFor="agreement">
-                                    修了制作を受講します
+                                <label className="form-check-label" htmlFor="productionEnrolled">
+                                    今学期の修了制作を受講する
                                 </label>
                             </div>
 
                             {/* 登録ボタン */}
+                            {submitError && <div className="alert alert-danger" role="alert">{submitError}</div>}
                             <button type="submit" className="btn btn-primary w-100">
                                 登録する
                             </button>

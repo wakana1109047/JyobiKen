@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function KanpuRegister() {
     const navigate = useNavigate();
@@ -54,18 +54,19 @@ export default function KanpuRegister() {
 
     return (
         <main className="main-content">
+            <div className="top-header">
+                <h1 className="page-title">カンプ登録</h1>
+            </div>
+
             <a href="#" onClick={handleBack} className="back-link">
                 ← 日誌投稿・編集画面に戻る
             </a>
-
-            <h1 className="page-title">カンプ登録</h1>
 
             <p className="description">
                 カンプで使用する資料や動画を登録できます。
             </p>
 
             <form onSubmit={handleSubmit}>
-                {/* 動画 */}
                 <section className="content-card">
                     <h2 className="section-title">動画</h2>
                     <div className="upload-area">
@@ -97,7 +98,6 @@ export default function KanpuRegister() {
                     </div>
                 </section>
 
-                {/* まとめテキスト */}
                 <section className="content-card">
                     <h2 className="section-title">まとめテキスト</h2>
                     <div className="mb-3">
@@ -116,7 +116,6 @@ export default function KanpuRegister() {
                     </div>
                 </section>
 
-                {/* ダウンロード資料 */}
                 <section className="content-card">
                     <h2 className="section-title">ダウンロード資料</h2>
                     <div className="upload-area">
@@ -148,7 +147,6 @@ export default function KanpuRegister() {
                     </div>
                 </section>
 
-                {/* ボタン */}
                 <div className="d-flex justify-content-end gap-2">
                     <button
                         type="button"

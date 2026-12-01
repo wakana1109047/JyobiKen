@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, Navigate, Link } from 'react-router-dom'
+import { apiRequest } from './api'
 
 // コンポーネント (components/)
 import Sidebar from './components/Sidebar'
@@ -23,11 +24,8 @@ import ForgotPassword from './pages/certification/forgot-password'
 import ResetPassword from './pages/certification/reset-password'
 
 // 管理者系 (pages/admin/)
-import AdminHome from './pages/admin/admin-home'
 import AdminAccounts from './pages/admin/admin-accouts'
 import AdminAccountDetail from './pages/admin/admin-accout-detail'
-import AdminResearchEdit from './pages/admin/admin-research-edit'
-import AdminResearchDetail from './pages/admin/admin-research-detail'
 
 import "./App.css"
 import "./page.css"
@@ -126,79 +124,32 @@ export default function App() {
     // })
 
     // ユーザ未ログイン状態
-    // 再読み込みすると初期化されてnullに戻る
     const [user, setUser] = useState(null)
-    // ログイン状態を確認中かどうか確認
-    const [authLoading, setAuthLoading] = useState(true)
+    const [authReady, setAuthReady] = useState(false)
 
     const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
 
     useEffect(() => {
-        const restoreLogin = async () => {
-            try {
-                const response = await fetch('/api/me')
-
-                if(response.status === 401){
-                    return
-                }
-
-                if(!response.ok){
-                    throw new Error('ログイン状態を確認できませんでした')
-                }
-
-                const me = await response.json()
-
-                setUser({
-                    ...me.account,
-                    role: me.account.role.toLowerCase()
-                })
-            } catch (error) {
-                console.error('ログイン状態の確認エラー:', error)
-            } finally {
-                setAuthLoading(false)
-            }
-        }
-
-        restoreLogin()
+        apiRequest('/api/me')
+            .then(({ account }) => setUser({ ...account, role: account.role?.toLowerCase() }))
+            .catch(() => setUser(null))
+            .finally(() => setAuthReady(true))
     }, [])
 
     // ログイン処理
     const handleLogin = useCallback((userData) => {
-        setUser(userData)
+        setUser({ ...userData, role: userData.role?.toLowerCase() })
     }, [])
 
     // ログアウト処理
     const handleLogout = useCallback(async () => {
-        try{
-            const csrfResponse = await fetch('/api/auth/csrf')
-
-            if(!csrfResponse.ok){
-                alert('ログアウトの準備に失敗しました')
-                return
-            }
-
-        const csrf = await csrfResponse.json()
-        
-        // ログアウトの処理
-        const logoutResponse = await fetch('/api/auth/logout', {
-            method: 'POST',
-            headers: {
-                [csrf.headerName]: csrf.token,
-            },
-        })
-
-        // ログアウト失敗
-        if(!logoutResponse.ok){
-            alert('ログアウトに失敗しました')
-            return
+        try {
+            await apiRequest('/api/auth/logout', { method: 'POST' })
+            setUser(null)
+        } catch (error) {
+            console.error('ログアウトに失敗しました:', error)
         }
-
-        setUser(null)
-        } catch (error){
-            console.error('ログアウトの通信エラー:', error)
-            alert('サーバーと通信ができませんでした')
-        }
-    },[])
+    }, [])
 
     // 通知を既読にする
     const markAsRead = useCallback((id) => {
@@ -212,12 +163,9 @@ export default function App() {
         setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
     }, [])
 
-    if(authLoading){
-        return <p>ログイン状態を確認中……</p>
-    }
     return (
         <BrowserRouter>
-            <Routes>
+            {!authReady ? <main className="p-4 text-center">読み込み中...</main> : <Routes>
                 {/* 1. 認証画面群（サイドバーなし / ヘッダーあり） */}
                 <Route element={<Certification />}>
                     <Route path="/login" element={<Login onLogin={handleLogin} />} />
@@ -258,7 +206,7 @@ export default function App() {
                         path="/admin-home"
                         element={
                             <AdminRoute user={user}>
-                                <AdminHome />
+                                <Home adminMode />
                             </AdminRoute>
                         }
                     />
@@ -282,7 +230,7 @@ export default function App() {
                         path="/admin-research-detail"
                         element={
                             <AdminRoute user={user}>
-                                <AdminResearchDetail />
+                                <ResearchDetail />
                             </AdminRoute>
                         }
                     />
@@ -290,12 +238,12 @@ export default function App() {
                         path="/admin-research-edit"
                         element={
                             <AdminRoute user={user}>
-                                <AdminResearchEdit />
+                                <ResearchEdit />
                             </AdminRoute>
                         }
                     />
                 </Route>
-            </Routes>
+            </Routes>}
         </BrowserRouter>
     )
 }

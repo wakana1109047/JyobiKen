@@ -5,7 +5,6 @@ export default function AdminResearchDetail() {
     const [searchParams] = useSearchParams();
     const from = searchParams.get('from');
 
-    // マイページから来た場合は /mypage、それ以外は管理者トップ（/admin-home）へ戻る
     const backPath = from === 'mypage' ? '/mypage' : '/admin-home';
 
     const handleDelete = () => {
@@ -16,7 +15,9 @@ export default function AdminResearchDetail() {
 
     return (
         <main className="main-content flex-grow-1 page-content">
-            <h1 className="page-title">卒研詳細</h1>
+            <div className="top-header">
+                <h1 className="page-title">卒研詳細</h1>
+            </div>
 
             <section className="content-card">
                 <Link to={backPath} className="text-primary text-decoration-none small">

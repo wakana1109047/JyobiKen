@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const initialDiaries = [
     {
@@ -145,8 +145,8 @@ export default function Timeline() {
 
     return (
         <main className="main-content flex-grow-1 page-content">
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                <h1 className="page-title mb-0">タイムライン</h1>
+            <div className="top-header">
+                <h1 className="page-title">タイムライン</h1>
             </div>
 
             <section className="content-card p-3 mb-4">
@@ -212,8 +212,7 @@ export default function Timeline() {
                         <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
                             <button
                                 type="button"
-                                className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'
-                                    }`}
+                                className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'}`}
                                 onClick={() => handleToggleLike(diary.id)}
                             >
                                 {diary.isLiked ? '♥' : '♡'} いいね {diary.likes > 0 && `(${diary.likes})`}
