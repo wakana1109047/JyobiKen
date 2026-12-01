@@ -241,17 +241,17 @@ export default function Register() {
                             </div>
 
                             {/* 修了制作の確認 */}
-                            <div className="form-check my-4">
-                                <input
-                                    type="checkbox"
-                                    className="form-check-input"
-                                    id="agreement"
-                                    {...register('agreement')}
-                                />
-                                <label className="form-check-label" htmlFor="agreement">
-                                    修了制作を受講します
-                                </label>
-                            </div>
+                            {/*<div className="form-check my-4">*/}
+                            {/*    <input*/}
+                            {/*        type="checkbox"*/}
+                            {/*        className="form-check-input"*/}
+                            {/*        id="agreement"*/}
+                            {/*        {...register('agreement')}*/}
+                            {/*    />*/}
+                            {/*    <label className="form-check-label" htmlFor="agreement">*/}
+                            {/*        修了制作を受講します*/}
+                            {/*    </label>*/}
+                            {/*</div>*/}
 
                             {/* 登録ボタン */}
                             <button type="submit" className="btn btn-primary w-100">
