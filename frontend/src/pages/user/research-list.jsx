@@ -47,15 +47,13 @@ export default function Home() {
 
   return (
     <main className="main-content flex-grow-1 page-content">
-      {/* ヘッダー（スマホ時はハンバーガーボタン横で上部に固定表示） */}
-      <div className="top-header">
+      <header className="top-header">
         <h1 className="page-title">卒業研究一覧</h1>
         <Link to="/mypage" className="user-name text-decoration-none text-dark">
           👤 ユーザー
         </Link>
-      </div>
+      </header>
 
-      {/* 検索・絞り込みカード */}
       <section className="search-card">
         <form onSubmit={(e) => e.preventDefault()}>
           <div className="row g-3 align-items-end">
@@ -137,7 +135,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 卒業研究カード一覧 */}
       {filteredList.length > 0 ? (
         <section className="research-grid">
           {filteredList.map((item) => (
@@ -167,7 +164,7 @@ export default function Home() {
           ))}
         </section>
       ) : (
-        <div className="empty-message mt-3 d-block">
+        <div className="empty-message mt-3">
           該当する卒業研究がありません。
         </div>
       )}

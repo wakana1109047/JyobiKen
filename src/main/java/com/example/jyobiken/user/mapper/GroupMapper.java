@@ -17,7 +17,7 @@ public interface GroupMapper {
             created_by AS createdBy,
             created_at AS createdAt,
             updated_at AS updatedAt
-        FROM research_group
+        FROM groups
         WHERE LOWER(status) <> 'deleted'
         ORDER BY id
     """)
@@ -33,14 +33,14 @@ public interface GroupMapper {
             created_by AS createdBy,
             created_at AS createdAt,
             updated_at AS updatedAt
-          FROM research_group
+          FROM groups
           WHERE id = #{id}
 """)
     Group findById(Long id);
 
     @Select("""
         SELECT id
-        FROM research_group
+        FROM groups
         WHERE id = #{id}
         FOR UPDATE
     """)
@@ -48,7 +48,7 @@ public interface GroupMapper {
 
 
     @Insert("""
-        INSERT INTO research_group (name, description, status, created_by)
+        INSERT INTO groups (name, description, status, created_by)
         VALUES (#{name}, #{description}, 'active', #{createdBy})
     """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
@@ -56,7 +56,7 @@ public interface GroupMapper {
 
 
     @Update("""
-        UPDATE research_group
+        UPDATE groups
         SET name = #{name},
             description = #{description},
             updated_at = CURRENT_TIMESTAMP
@@ -66,7 +66,7 @@ public interface GroupMapper {
     int update(Group group);
 
     @Update("""
-        UPDATE research_group
+        UPDATE groups
         SET status = #{status},
             updated_at = CURRENT_TIMESTAMP
         WHERE id = #{id}

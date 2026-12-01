@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Outlet, Navigate, Link } from 'react-router-dom'
+import { apiRequest } from './api'
 
 // コンポーネント (components/)
 import Sidebar from './components/Sidebar'
@@ -23,11 +24,8 @@ import ForgotPassword from './pages/certification/forgot-password'
 import ResetPassword from './pages/certification/reset-password'
 
 // 管理者系 (pages/admin/)
-import AdminHome from './pages/admin/admin-home'
 import AdminAccounts from './pages/admin/admin-accouts'
 import AdminAccountDetail from './pages/admin/admin-accout-detail'
-import AdminResearchEdit from './pages/admin/admin-research-edit'
-import AdminResearchDetail from './pages/admin/admin-research-detail'
 
 import "./App.css"
 import "./page.css"
@@ -127,17 +125,30 @@ export default function App() {
 
     // ユーザ未ログイン状態
     const [user, setUser] = useState(null)
+    const [authReady, setAuthReady] = useState(false)
 
     const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS)
 
+    useEffect(() => {
+        apiRequest('/api/me')
+            .then(({ account }) => setUser({ ...account, role: account.role?.toLowerCase() }))
+            .catch(() => setUser(null))
+            .finally(() => setAuthReady(true))
+    }, [])
+
     // ログイン処理
     const handleLogin = useCallback((userData) => {
-        setUser(userData)
+        setUser({ ...userData, role: userData.role?.toLowerCase() })
     }, [])
 
     // ログアウト処理
-    const handleLogout = useCallback(() => {
-        setUser(null)
+    const handleLogout = useCallback(async () => {
+        try {
+            await apiRequest('/api/auth/logout', { method: 'POST' })
+            setUser(null)
+        } catch (error) {
+            console.error('ログアウトに失敗しました:', error)
+        }
     }, [])
 
     // 通知を既読にする
@@ -154,7 +165,7 @@ export default function App() {
 
     return (
         <BrowserRouter>
-            <Routes>
+            {!authReady ? <main className="p-4 text-center">読み込み中...</main> : <Routes>
                 {/* 1. 認証画面群（サイドバーなし / ヘッダーあり） */}
                 <Route element={<Certification />}>
                     <Route path="/login" element={<Login onLogin={handleLogin} />} />
@@ -195,7 +206,7 @@ export default function App() {
                         path="/admin-home"
                         element={
                             <AdminRoute user={user}>
-                                <AdminHome />
+                                <Home adminMode />
                             </AdminRoute>
                         }
                     />
@@ -219,7 +230,7 @@ export default function App() {
                         path="/admin-research-detail"
                         element={
                             <AdminRoute user={user}>
-                                <AdminResearchDetail />
+                                <ResearchDetail />
                             </AdminRoute>
                         }
                     />
@@ -227,12 +238,12 @@ export default function App() {
                         path="/admin-research-edit"
                         element={
                             <AdminRoute user={user}>
-                                <AdminResearchEdit />
+                                <ResearchEdit />
                             </AdminRoute>
                         }
                     />
                 </Route>
-            </Routes>
+            </Routes>}
         </BrowserRouter>
     )
 }

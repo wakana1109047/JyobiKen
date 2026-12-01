@@ -1,8 +1,12 @@
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { apiRequest } from "../../api"
 
 export default function Login({ onLogin }) {
     const navigate = useNavigate() // ページ遷移用
+    const location = useLocation()
+    const [submitError, setSubmitError] = useState('')
 
     // React Hook Form の初期化
     const {
@@ -17,24 +21,20 @@ export default function Login({ onLogin }) {
     })
 
     // 送信（バリデーション成功時）の処理
-    const onsubmit = (data) => {
-        console.log('ログイン送信データ:', data)
-
-        // App.jsx 側のログイン状態更新関数があれば呼び出す
-        if (onLogin) {
-            onLogin({
-                name: 'ログインユーザー', // 後で API レスポンスのユーザー名に差し替え可能
-                role: 'user',
+    const onsubmit = async (data) => {
+        setSubmitError('')
+        try {
+            await apiRequest('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(data),
             })
+            const currentUser = await apiRequest('/api/me')
+            onLogin(currentUser.account)
+            navigate('/', { replace: true })
+        } catch (error) {
+            setSubmitError(error.message)
         }
-
-        // 画面遷移（トップページへ）
-        navigate('/')
-    }
-
-    // エラー時の処理（デバッグ用）
-    const onerror = (error) => {
-        console.log('フォームエラー:', error)
     }
 
     return (
@@ -50,7 +50,11 @@ export default function Login({ onLogin }) {
                             アカウントにログインしてください
                         </p>
 
-                        <form id="loginForm" onSubmit={handleSubmit(onsubmit, onerror)} noValidate>
+                        {location.state?.message && (
+                            <div className="alert alert-success" role="status">{location.state.message}</div>
+                        )}
+                        {submitError && <div className="alert alert-danger" role="alert">{submitError}</div>}
+                        <form id="loginForm" onSubmit={handleSubmit(onsubmit)} noValidate>
                             {/* メールアドレス */}
                             <div className="mb-4">
                                 <label htmlFor="email" className="form-label fw-bold">
@@ -65,7 +69,7 @@ export default function Login({ onLogin }) {
                                     {...register('email', {
                                         required: 'メールアドレスは必須です',
                                         pattern: {
-                                            value: /^[a-z]\.[a-z]{1,20}\.sys\d+@morijyobi\.ac\.jp$/i,
+                                            value: /^[^@\s]+@morijyobi\.ac\.jp$/i,
                                             message: '学校のメールアドレスを入力してください'
                                         }
                                     })}
