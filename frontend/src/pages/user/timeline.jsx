@@ -343,4 +343,4 @@ export default function Timeline() {
                     該当する日誌がありません。
                 </p>
             )}
-        </main>
+        </main>)}
