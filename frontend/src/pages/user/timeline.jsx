@@ -46,49 +46,13 @@ const initialDiaries = [
 ];
 
 export default function Timeline() {
-    const [diaries, setDiaries] = useState([]);
+    const [diaries, setDiaries] = useState(initialDiaries);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
     const [filter, setFilter] = useState('all');
     const [commentInputs, setCommentInputs] = useState({});
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(true);
 
     const location = useLocation();
-
-    useEffect(() => {
-        const load = async () => {
-            setLoading(true);
-            setError('');
-            try {
-                const path = filter === 'mine'
-                    ? '/api/posts/mine'
-                    : `/api/posts/timeline${activeKeyword ? `?keyword=${encodeURIComponent(activeKeyword)}` : ''}`;
-                const posts = await apiRequest(path);
-                setDiaries(posts.map((post) => ({
-                    id: post.id,
-                    author: post.mine ? 'mine' : 'other',
-                    userName: post.authorName,
-                    date: post.publishedAt
-                        ? new Date(post.publishedAt).toLocaleDateString('ja-JP')
-                        : '下書き',
-                    title: post.title,
-                    text: post.content,
-                    projectName: post.projectName,
-                    searchKeywords: '',
-                    likes: 0,
-                    isLiked: false,
-                    showComments: false,
-                    comments: [],
-                })));
-            } catch (e) {
-                setError(e.message);
-            } finally {
-                setLoading(false);
-            }
-        };
-        load();
-    }, [filter, activeKeyword]);
 
     useEffect(() => {
         if (location.hash) {
@@ -171,16 +135,6 @@ export default function Timeline() {
         setCommentInputs((prev) => ({ ...prev, [id]: '' }));
     };
 
-    const handleDelete = async (id) => {
-        if (!window.confirm('この日誌を削除しますか？')) return;
-        try {
-            await apiRequest(`/api/posts/${id}`, { method: 'DELETE' });
-            setDiaries((prev) => prev.filter((diary) => diary.id !== id));
-        } catch (e) {
-            setError(e.message);
-        }
-    };
-
     const filteredDiaries = diaries.filter((diary) => {
         const contentText = `${diary.title} ${diary.text} ${diary.userName} ${diary.searchKeywords}`.toLowerCase();
         const matchesKeyword = activeKeyword === '' || contentText.includes(activeKeyword);
@@ -193,9 +147,6 @@ export default function Timeline() {
         <main className="main-content flex-grow-1 page-content">
             <div className="top-header">
                 <h1 className="page-title">タイムライン</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 ユーザー
-                </Link>
             </div>
 
             <section className="content-card p-3 mb-4">
@@ -275,23 +226,6 @@ export default function Timeline() {
                                 💬 コメント {diary.comments.length > 0 && `(${diary.comments.length})`}
                             </button>
                         </div>
-                        {diary.author === 'mine' && (
-                            <div className="d-flex gap-3 mt-2">
-                                <Link
-                                    to={`/diary-edit?id=${diary.id}&from=timeline`}
-                                    className="small text-primary text-decoration-none"
-                                >
-                                    編集
-                                </Link>
-                                <button
-                                    type="button"
-                                    className="btn btn-link small text-danger p-0 text-decoration-none"
-                                    onClick={() => handleDelete(diary.id)}
-                                >
-                                    削除
-                                </button>
-                            </div>
-                        )}
 
                         {diary.showComments && (
                             <div className="mt-3 pt-3 border-top bg-light p-3 rounded">
@@ -343,4 +277,6 @@ export default function Timeline() {
                     該当する日誌がありません。
                 </p>
             )}
-        </main>)}
+        </main>
+    );
+}

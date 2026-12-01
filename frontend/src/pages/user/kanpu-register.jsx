@@ -56,9 +56,6 @@ export default function KanpuRegister() {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">カンプ登録</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 ユーザー
-                </Link>
             </div>
 
             <a href="#" onClick={handleBack} className="back-link">

@@ -36,9 +36,6 @@ export default function ResearchDetail() {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">卒研詳細</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 ユーザー
-                </Link>
             </div>
 
             <div className="content-card">

@@ -38,9 +38,6 @@ export default function AdminHome() {
             {/* <header> タグを <div> に変更して認証用 header スタイルとの競合を回避 */}
             <div className="top-header">
                 <h1 className="page-title">卒業研究一覧</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 山田太郎
-                </Link>
             </div>
 
             {/* 検索・絞り込み */}
