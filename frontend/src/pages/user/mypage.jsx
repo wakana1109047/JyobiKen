@@ -1,13 +1,47 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../components/DiaryEditModal";
-export default function MyPage() {
-    const [activeTab, setActiveTab] = useState('posts');
-    const [isModalOpen, setIsModalOpen] = useState(false); // モーダルの状態
+
+const INITIAL_BOOKMARKS = [
+    {
+        id: 1,
+        title: '研究概要',
+        group: 'グループA',
+        description: '卒業研究のシステム設計とプロトタイプ開発',
+        category: '研究システム',
+    },
+    {
+        id: 2,
+        title: 'アプリ制作',
+        group: 'グループB',
+        description: '日常のスケジュールを管理する便利ツール',
+        category: '生活・便利ツール',
+    },
+];
+
+export default function MyPage({ user }) {
+    const isAdmin = user?.role === 'admin';
+
+    const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
+
+    useEffect(() => {
+        setActiveTab(isAdmin ? 'bookmarks' : 'posts');
+    }, [isAdmin]);
+
+    const handleRemoveBookmark = (id) => {
+        setBookmarks((prev) => prev.filter((item) => item.id !== id));
+    };
 
     return (
         <main className="main-content">
-            <h1 className="page-title">マイページ</h1>
+            <div className="top-header">
+                <h1 className="page-title">マイページ</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 {user?.name || 'ユーザー'}
+                </Link>
+            </div>
 
             <section className="content-card">
                 <div className="d-flex flex-wrap align-items-center gap-3">
@@ -30,13 +64,15 @@ export default function MyPage() {
             <section className="content-card">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div className="d-flex flex-wrap">
-                        <button
-                            type="button"
-                            className={`tab-button ${activeTab === 'posts' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('posts')}
-                        >
-                            投稿一覧
-                        </button>
+                        {!isAdmin && (
+                            <button
+                                type="button"
+                                className={`tab-button ${activeTab === 'posts' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('posts')}
+                            >
+                                投稿一覧
+                            </button>
+                        )}
 
                         <button
                             type="button"
@@ -47,8 +83,7 @@ export default function MyPage() {
                         </button>
                     </div>
 
-                    {/* 投稿一覧（posts）の時だけ「＋ 投稿する」ボタンを表示 */}
-                    {activeTab === 'posts' && (
+                    {!isAdmin && activeTab === 'posts' && (
                         <button
                             type="button"
                             className="btn btn-primary btn-sm"

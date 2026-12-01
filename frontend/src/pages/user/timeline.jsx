@@ -1,6 +1,49 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { apiRequest } from '../../api';
+
+const initialDiaries = [
+    {
+        id: 1,
+        author: 'mine',
+        userName: '山田太郎',
+        date: '2026年10月27日',
+        title: '活動記録',
+        text: '今日の卒業研究では、アプリの画面設計を進めました。',
+        searchKeywords: '活動記録 研究 制作',
+        likes: 3,
+        isLiked: false,
+        showComments: false,
+        comments: [
+            { id: 101, userName: '佐藤花子', text: '画面設計お疲れ様です！進捗順調ですね。', date: '2026年10月27日' }
+        ],
+    },
+    {
+        id: 2,
+        author: 'other',
+        userName: '佐藤花子',
+        date: '2026年10月26日',
+        title: '画面設計',
+        text: '画面のデザインをチームで相談しました。',
+        searchKeywords: '画面設計 デザイン',
+        likes: 5,
+        isLiked: false,
+        showComments: false,
+        comments: [],
+    },
+    {
+        id: 3,
+        author: 'other',
+        userName: '鈴木花子',
+        date: '2026年10月25日',
+        title: '進捗報告',
+        text: 'プログラムの実装を少しずつ進めています。',
+        searchKeywords: '進捗 報告 プログラム',
+        likes: 0,
+        isLiked: false,
+        showComments: false,
+        comments: [],
+    },
+];
 
 export default function Timeline() {
     const [diaries, setDiaries] = useState([]);
@@ -148,11 +191,11 @@ export default function Timeline() {
 
     return (
         <main className="main-content flex-grow-1 page-content">
-            {error && <div className="alert alert-danger">{error}</div>}
-            {loading && <p className="text-muted">読み込み中...</p>}
-
-            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                <h1 className="page-title mb-0">タイムライン</h1>
+            <div className="top-header">
+                <h1 className="page-title">タイムライン</h1>
+                <Link to="/mypage" className="user-name text-decoration-none text-dark">
+                    👤 ユーザー
+                </Link>
             </div>
 
             <section className="content-card p-3 mb-4">
@@ -218,8 +261,7 @@ export default function Timeline() {
                         <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
                             <button
                                 type="button"
-                                className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'
-                                    }`}
+                                className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'}`}
                                 onClick={() => handleToggleLike(diary.id)}
                             >
                                 {diary.isLiked ? '♥' : '♡'} いいね {diary.likes > 0 && `(${diary.likes})`}

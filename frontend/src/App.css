@@ -106,12 +106,17 @@ body {
   font-weight: bold;
 }
 
+/* 上部タイトル＋ユーザーリンク行（PC表示） */
 .top-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 15px;
   margin-bottom: 24px;
+}
+
+.top-header .page-title {
+  margin-bottom: 0;
 }
 
 .user-name {
@@ -222,11 +227,7 @@ textarea.form-control {
    3. レスポンシブ共通設定 (スマホ対応)
    ========================================================================== */
 
-/* ==========================================================================
-   3. レスポンシブ共通設定 (スマホ対応)
-   ========================================================================== */
-
-/* ハンバーガーボタン */
+/* ハンバーガーボタン（PCでは非表示） */
 .hamburger-button {
   display: none;
 }
@@ -282,6 +283,34 @@ textarea.form-control {
     transform: translateY(-7px) rotate(-45deg);
   }
 
+  /* スマホ時上部固定ヘッダー（ハンバーガーボタン 15px + 44px + 余白11px = 左70px確保） */
+  .top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 74px;
+    background: #fff;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 16px 0 70px;
+    margin-bottom: 0;
+    z-index: 9998;
+  }
+
+  .top-header .page-title {
+    font-size: 18px;
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-header .user-name {
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   /* 背景の暗い部分 */
   .sidebar-overlay {
     display: block;
@@ -323,7 +352,7 @@ textarea.form-control {
 
   .sidebar .logo,
   .sidebar a.logo {
-    display: block !important;
+    display: block;
     margin-bottom: 40px;
   }
 
@@ -353,10 +382,10 @@ textarea.form-control {
     width: 100%;
   }
 
-  /* メインコンテンツ */
+  /* メインコンテンツ（固定ヘッダー74px + 余白16px = 上90px） */
   .main-content {
     margin-left: 0;
-    padding: 72px 16px 24px;
+    padding: 90px 16px 24px;
   }
 
   .page-title {
