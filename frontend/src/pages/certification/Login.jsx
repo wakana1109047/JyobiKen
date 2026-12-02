@@ -34,7 +34,11 @@ export default function Login({ onLogin }) {
             })
             const currentUser = await apiRequest('/api/me')
             onLogin(currentUser.account)
-            navigate('/', { replace: true })
+            if(currentUser.account.role === 'ADMIN'){
+                navigate('/admin-home', {replace: true})
+            } else {
+                navigate('/', {replace: true })
+            }
         } catch (error) {
             setSubmitError(error.message)
         }
