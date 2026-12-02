@@ -46,11 +46,11 @@ const initialDiaries = [
 ];
 
 export default function Timeline() {
-    const [diaries, setDiaries] = useState(initialDiaries);
+    const [diaries /* , setDiaries */] = useState(initialDiaries);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
     const [filter, setFilter] = useState('all');
-    const [commentInputs, setCommentInputs] = useState({});
+    // const [commentInputs, setCommentInputs] = useState({});
 
     const location = useLocation();
 
@@ -78,62 +78,62 @@ export default function Timeline() {
         }
     };
 
-    const handleToggleLike = (id) => {
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    const isLiked = !diary.isLiked;
-                    return {
-                        ...diary,
-                        isLiked,
-                        likes: isLiked ? diary.likes + 1 : diary.likes - 1,
-                    };
-                }
-                return diary;
-            })
-        );
-    };
+    // const handleToggleLike = (id) => {
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 const isLiked = !diary.isLiked;
+    //                 return {
+    //                     ...diary,
+    //                     isLiked,
+    //                     likes: isLiked ? diary.likes + 1 : diary.likes - 1,
+    //                 };
+    //             }
+    //             return diary;
+    //         })
+    //     );
+    // };
 
-    const handleToggleComments = (id) => {
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    return { ...diary, showComments: !diary.showComments };
-                }
-                return diary;
-            })
-        );
-    };
+    // const handleToggleComments = (id) => {
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 return { ...diary, showComments: !diary.showComments };
+    //             }
+    //             return diary;
+    //         })
+    //     );
+    // };
 
-    const handleCommentInputChange = (id, value) => {
-        setCommentInputs((prev) => ({ ...prev, [id]: value }));
-    };
+    // const handleCommentInputChange = (id, value) => {
+    //     setCommentInputs((prev) => ({ ...prev, [id]: value }));
+    // };
 
-    const handleAddComment = (id) => {
-        const text = commentInputs[id]?.trim();
-        if (!text) return;
+    // const handleAddComment = (id) => {
+    //     const text = commentInputs[id]?.trim();
+    //     if (!text) return;
 
-        const newComment = {
-            id: Date.now(),
-            userName: '自分（ログインユーザー）',
-            text: text,
-            date: '2026年10月28日',
-        };
+    //     const newComment = {
+    //         id: Date.now(),
+    //         userName: '自分（ログインユーザー）',
+    //         text: text,
+    //         date: '2026年10月28日',
+    //     };
 
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    return {
-                        ...diary,
-                        comments: [...diary.comments, newComment],
-                    };
-                }
-                return diary;
-            })
-        );
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 return {
+    //                     ...diary,
+    //                     comments: [...diary.comments, newComment],
+    //                 };
+    //             }
+    //             return diary;
+    //         })
+    //     );
 
-        setCommentInputs((prev) => ({ ...prev, [id]: '' }));
-    };
+    //     setCommentInputs((prev) => ({ ...prev, [id]: '' }));
+    // };
 
     const filteredDiaries = diaries.filter((diary) => {
         const contentText = `${diary.title} ${diary.text} ${diary.userName} ${diary.searchKeywords}`.toLowerCase();
@@ -209,7 +209,8 @@ export default function Timeline() {
                         <h2 className="diary-title h5 mt-3">{diary.title}</h2>
                         <p className="diary-text mb-0">{diary.text}</p>
 
-                        <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
+                        {/* いいね・コメント機能（一時非表示） */}
+                        {/* <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
                             <button
                                 type="button"
                                 className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'}`}
@@ -267,7 +268,7 @@ export default function Timeline() {
                                     </button>
                                 </div>
                             </div>
-                        )}
+                        )} */}
                     </article>
                 ))}
             </section>

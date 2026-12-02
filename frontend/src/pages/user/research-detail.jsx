@@ -76,9 +76,11 @@ export default function ResearchDetail() {
                     <Link to={backPath} className="btn btn-outline-secondary">
                         {backButtonLabel}
                     </Link>
-                    <Link to="/diary-edit?from=research-detail" className="btn btn-primary">
-                        編集する
-                    </Link>
+                    {from === 'mypage' && (
+                        <Link to="/research-edit" className="btn btn-primary">
+                            編集する
+                        </Link>
+                    )}
                 </div>
             </div>
         </main>
