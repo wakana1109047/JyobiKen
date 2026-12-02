@@ -7,14 +7,14 @@ const INITIAL_BOOKMARKS = [
         id: 1,
         title: '研究概要',
         group: 'グループA',
-        description: '卒業研究のシステム設計とプロトタイプ開発',
+        members: 3,
         category: '研究システム',
     },
     {
         id: 2,
         title: 'アプリ制作',
         group: 'グループB',
-        description: '日常のスケジュールを管理する便利ツール',
+        members: 4,
         category: '生活・便利ツール',
     },
 ];
@@ -131,20 +131,20 @@ export default function MyPage({ user }) {
                     </div>
                 )}
 
-                {/* ================= ブックマーク一覧（一般・管理者共通） ================= */}
+                {/* ================= ブックマーク一覧（卒業研究一覧から移植したカードデザイン） ================= */}
                 {activeTab === 'bookmarks' && (
                     bookmarks.length > 0 ? (
-                        <div className="row g-3">
+                        <div className="research-grid">
                             {bookmarks.map((item) => (
-                                <div key={item.id} className="col-12 col-sm-6">
-                                    <article className="border rounded-3 p-3 h-100 d-flex flex-column">
-                                        <div className="post-image">写真</div>
-                                        <div className="text-secondary small mb-1">{item.group}</div>
-                                        <h3 className="post-title">{item.title}</h3>
-                                        <p className="post-description mb-3 flex-grow-1">
-                                            {item.description}
-                                        </p>
-                                        <div className="d-flex justify-content-between align-items-center mt-auto">
+                                <article key={item.id} className="research-card">
+                                    <div className="research-image">写真</div>
+                                    <div className="research-body">
+                                        <div className="group-name">{item.group}</div>
+                                        <h3 className="research-title">{item.title}</h3>
+                                        <div className="research-info">
+                                            <span>メンバー {item.members}人</span>
+                                        </div>
+                                        <div className="card-actions">
                                             <span className="badge text-bg-light">{item.category}</span>
                                             <div className="d-flex gap-2">
                                                 <button
@@ -162,8 +162,8 @@ export default function MyPage({ user }) {
                                                 </Link>
                                             </div>
                                         </div>
-                                    </article>
-                                </div>
+                                    </div>
+                                </article>
                             ))}
                         </div>
                     ) : (

@@ -2,14 +2,54 @@ import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 
 const INITIAL_RESEARCH_DATA = [
-  { id: 1, title: '研究概要', category: '研究システム', year: '2027', group: 'グループA', members: 3, likes: 2, isLiked: false },
-  { id: 2, title: 'アプリ制作', category: '生活・便利ツール', year: '2027', group: 'グループB', members: 4, likes: 2, isLiked: false },
-  { id: 3, title: 'Webシステム', category: '研究システム', year: '2028', group: 'グループC', members: 3, likes: 1, isLiked: false },
-  { id: 4, title: '便利ツール', category: 'その他', year: '2028', group: 'グループD', members: 2, likes: 2, isLiked: false },
+  {
+    id: 1,
+    title: '研究概要',
+    category: '研究システム',
+    year: '2027',
+    group: 'グループA',
+    description: '卒業研究のシステム設計とプロトタイプ開発',
+    members: 3,
+    likes: 2,
+    isLiked: false,
+  },
+  {
+    id: 2,
+    title: 'アプリ制作',
+    category: '生活・便利ツール',
+    year: '2027',
+    group: 'グループB',
+    description: '日常のスケジュールを管理する便利ツール',
+    members: 4,
+    likes: 2,
+    isLiked: false,
+  },
+  {
+    id: 3,
+    title: 'Webシステム',
+    category: '研究システム',
+    year: '2028',
+    group: 'グループC',
+    description: '学内の情報共有を効率化するWebアプリケーション',
+    members: 3,
+    likes: 1,
+    isLiked: false,
+  },
+  {
+    id: 4,
+    title: '便利ツール',
+    category: 'その他',
+    year: '2028',
+    group: 'グループD',
+    description: '作業効率を向上させるユーティリティツール',
+    members: 2,
+    likes: 2,
+    isLiked: false,
+  },
 ];
 
 export default function Home() {
-  const [researchList, setResearchList] = useState(INITIAL_RESEARCH_DATA);
+  const [researchList] = useState(INITIAL_RESEARCH_DATA);
   const [keyword, setKeyword] = useState('');
   const [category, setCategory] = useState('');
   const [year, setYear] = useState('');
@@ -22,22 +62,6 @@ export default function Home() {
       return matchesKeyword && matchesCategory && matchesYear;
     });
   }, [researchList, keyword, category, year]);
-
-  const handleLike = (id) => {
-    setResearchList((prevList) =>
-      prevList.map((item) => {
-        if (item.id === id) {
-          const isLiked = !item.isLiked;
-          return {
-            ...item,
-            isLiked,
-            likes: isLiked ? item.likes + 1 : item.likes - 1,
-          };
-        }
-        return item;
-      })
-    );
-  };
 
   const handleReset = () => {
     setKeyword('');
@@ -134,33 +158,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 卒業研究カード一覧 */}
+      {/* 卒業研究カード一覧（マイページから移植したカードデザイン） */}
       {filteredList.length > 0 ? (
-        <section className="research-grid">
+        <section className="row g-3">
           {filteredList.map((item) => (
-            <article key={item.id} className="research-card">
-              <div className="research-image">写真</div>
-              <div className="research-body">
-                <div className="group-name">{item.group}</div>
-                <h2 className="research-title">{item.title}</h2>
-                <div className="research-info">
-                  <span>メンバー {item.members}人</span>
-                  <button
-                    type="button"
-                    className={`action-button btn btn-link text-decoration-none p-0 ${item.isLiked ? 'text-danger fw-bold' : 'text-secondary'}`}
-                    onClick={() => handleLike(item.id)}
-                  >
-                    {item.isLiked ? '♥' : '♡'} いいね {item.likes > 0 && `(${item.likes})`}
-                  </button>
-                </div>
-                <div className="card-actions">
+            <div key={item.id} className="col-12 col-sm-6">
+              <article className="bg-white border rounded-3 p-3 h-100 d-flex flex-column shadow-sm">
+                <div className="post-image">写真</div>
+                <div className="text-secondary small mb-1">{item.group}</div>
+                <h2 className="post-title">{item.title}</h2>
+                <p className="post-description mb-3 flex-grow-1">
+                  {item.description}
+                </p>
+                <div className="d-flex justify-content-between align-items-center mt-auto">
                   <span className="badge text-bg-light">{item.category}</span>
                   <Link to="/research-detail" className="btn btn-primary btn-sm">
                     詳細を見る
                   </Link>
                 </div>
-              </div>
-            </article>
+              </article>
+            </div>
           ))}
         </section>
       ) : (
