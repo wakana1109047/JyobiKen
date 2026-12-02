@@ -63,14 +63,23 @@ CREATE TABLE IF NOT EXISTS projects(
                                        group_id             BIGINT NOT NULL UNIQUE,
                                        title                VARCHAR(255) NOT NULL,
     summary              TEXT,
+    details              TEXT,
+    category             VARCHAR(50) NOT NULL DEFAULT 'その他',
     academic_year        INTEGER NOT NULL,
     status               VARCHAR(20) NOT NULL DEFAULT 'planning',
+    visibility           VARCHAR(20) NOT NULL DEFAULT 'public',
     created_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at         TIMESTAMP,
 
     FOREIGN KEY (group_id) REFERENCES groups(id)
     );
+
+CREATE INDEX IF NOT EXISTS idx_projects_year_status ON projects(academic_year, status);
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS details TEXT;
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS category VARCHAR(50) NOT NULL DEFAULT 'その他';
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS visibility VARCHAR(20) NOT NULL DEFAULT 'public';
+CREATE INDEX IF NOT EXISTS idx_projects_category ON projects(category);
 
 CREATE TABLE IF NOT EXISTS posts(
                                     id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

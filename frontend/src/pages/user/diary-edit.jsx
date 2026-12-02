@@ -43,17 +43,17 @@ export default function DiaryEdit() {
   };
 
   return (
-    <main className="main-content flex-grow-1 page-content">
-      <div className="top-header">
-        <h1 className="page-title">日誌投稿</h1>
-      </div>
-
+    <main className="main-content flex-grow-1 p-4">
+      {/* 戻るリンク */}
       <a href="#" onClick={handleBack} className="back-link text-decoration-none small text-primary mb-3 d-inline-block">
         ← 戻る
       </a>
 
-      <div className="content-card diary-edit-card bg-white p-4 rounded-3 border mx-auto">
+      <h1 className="page-title h4 mb-4 fw-bold">日誌投稿</h1>
+
+      <div className="content-card bg-white p-4 rounded-3 border mx-auto" style={{ maxWidth: '850px' }}>
         <form onSubmit={handleSubmit}>
+          {/* タイトル */}
           <div className="mb-4">
             <label htmlFor="diary-title" className="form-label fw-bold small">
               タイトル
@@ -69,6 +69,7 @@ export default function DiaryEdit() {
             />
           </div>
 
+          {/* 日誌内容 */}
           <div className="mb-4">
             <label htmlFor="diary-content" className="form-label fw-bold small">
               日誌内容
@@ -84,6 +85,7 @@ export default function DiaryEdit() {
             ></textarea>
           </div>
 
+          {/* 写真 */}
           <div className="mb-4">
             <label htmlFor="diary-photo" className="form-label fw-bold small">
               写真
@@ -97,6 +99,7 @@ export default function DiaryEdit() {
             />
           </div>
 
+          {/* 投稿ボタン */}
           <div className="text-end">
             <button type="submit" className="save-button btn btn-primary px-4 fw-bold">
               投稿する

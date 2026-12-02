@@ -3,6 +3,8 @@ package com.example.jyobiken.user.repository;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -58,6 +60,13 @@ public class GroupMemberRepository {
                         resultSet.getString("groupName"),
                         GroupRole.valueOf(resultSet.getString("role"))),
                 userId);
+    }
+
+    public Set<Long> findGroupIdsByUserId(Long userId) {
+        return jdbcTemplate.query(
+                "SELECT group_id FROM group_members WHERE user_id = ?",
+                (resultSet, rowNumber) -> resultSet.getLong("group_id"),
+                userId).stream().collect(Collectors.toSet());
     }
 
     public int updateRole(Long groupId, Long userId, GroupRole role) {

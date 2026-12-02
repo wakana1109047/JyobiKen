@@ -42,7 +42,7 @@ public class GroupAuthorizationService {
         GroupStatus status;
         try {
             status = GroupStatus.fromValue(jdbcTemplate.queryForObject(
-                    "SELECT status FROM research_group WHERE id = ?",
+                    "SELECT status FROM groups WHERE id = ?",
                     String.class,
                     groupId));
         } catch (EmptyResultDataAccessException exception) {
@@ -56,7 +56,7 @@ public class GroupAuthorizationService {
 
     public void lockGroup(Long groupId) {
         jdbcTemplate.queryForList(
-                "SELECT id FROM research_group WHERE id = ? FOR UPDATE",
+                "SELECT id FROM groups WHERE id = ? FOR UPDATE",
                 Long.class,
                 groupId);
     }

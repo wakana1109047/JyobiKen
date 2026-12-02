@@ -71,12 +71,10 @@ export default function Home() {
 
   return (
     <main className="main-content flex-grow-1 page-content">
-      {/* ヘッダー（スマホ時はハンバーガーボタン横で上部に固定表示） */}
-      <div className="top-header">
+      <header className="top-header">
         <h1 className="page-title">卒業研究一覧</h1>
       </div>
 
-      {/* 検索・絞り込みカード */}
       <section className="search-card">
         <form onSubmit={(e) => e.preventDefault()}>
           <div className="row g-3 align-items-end">
@@ -181,7 +179,7 @@ export default function Home() {
           ))}
         </section>
       ) : (
-        <div className="empty-message mt-3 d-block">
+        <div className="empty-message mt-3">
           該当する卒業研究がありません。
         </div>
       )}

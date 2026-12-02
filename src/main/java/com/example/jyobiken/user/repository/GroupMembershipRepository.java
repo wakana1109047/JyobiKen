@@ -1,11 +1,12 @@
 package com.example.jyobiken.user.repository;
 
-import com.example.jyobiken.user.dto.GroupMembershipResponse;
+import com.example.jyobiken.user.dto.GroupMemberResponse;
 import com.example.jyobiken.user.mapper.GroupMembershipMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Locale;
 
 import com.example.jyobiken.user.entity.GroupRole;
 
@@ -24,11 +25,11 @@ public class GroupMembershipRepository {
 
     //役割変更
     public int updateRole(Long groupId, Long userId, GroupRole role){
-        return groupMembershipMapper.updateRole(groupId, userId, role);
+        return groupMembershipMapper.updateRole(groupId, userId, role.name().toLowerCase(Locale.ROOT));
     }
 
     //所属グループ取得
-    public List<GroupMembershipResponse> findByUserId(Long userId){
+    public List<GroupMemberResponse> findByUserId(Long userId){
         return groupMembershipMapper.findByUserId(userId);
     }
 
@@ -42,7 +43,7 @@ public class GroupMembershipRepository {
     }
 
     public int addMember(Long groupId, Long userId, GroupRole role){
-        return groupMembershipMapper.addMember(groupId, userId, role);
+        return groupMembershipMapper.addMember(groupId, userId, role.name().toLowerCase(Locale.ROOT));
     }
 
     public int countLeaders(Long groupId){
