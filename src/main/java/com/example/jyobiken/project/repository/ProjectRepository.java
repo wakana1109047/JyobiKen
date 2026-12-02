@@ -224,7 +224,7 @@ public class ProjectRepository {
                         (group_id, title, summary, details, category, academic_year, status, visibility)
                     VALUES (?, ?, ?, ?, ?, ?, 'planning', 'public')
                     """,
-                    Statement.RETURN_GENERATED_KEYS);
+                    new String[]{"id"});
             statement.setLong(1, project.getGroupId());
             statement.setString(2, project.getTitle());
             statement.setString(3, project.getSummary());
@@ -283,7 +283,7 @@ public class ProjectRepository {
                 jdbcTemplate.update(connection -> {
                     PreparedStatement statement = connection.prepareStatement(
                             "INSERT INTO tags (name, tag_type, created_by_user_id) VALUES (?, 'hashtag', ?)",
-                            Statement.RETURN_GENERATED_KEYS);
+                            new String[]{"id"});
                     statement.setString(1, name);
                     statement.setLong(2, userId);
                     return statement;
