@@ -816,12 +816,8 @@ header {
         font-size: 13px;
     }
 
-    .research-edit-wrapper .form-label {
-        font-size: 13px;
-    }
-
-    .research-edit-wrapper .form-control,
-    .research-edit-wrapper .form-select {
+    .research-edit-wrapper .edit-form-label,
+    .research-edit-wrapper .edit-form-control {
         font-size: 13px;
     }
 
@@ -829,14 +825,11 @@ header {
         min-height: 150px;
     }
 
-    .research-edit-wrapper .content-card .d-flex.justify-content-end {
-        justify-content: flex-start !important;
-    }
-
-    .research-edit-wrapper .content-card .d-flex.justify-content-end .btn {
+    .research-edit-wrapper .edit-submit-btn {
         font-size: 13px;
     }
 }
+
 
 /* ==========================================================================
 カンプ登録 (Kanpu Register)
