@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../components/DiaryEditModal";
 
@@ -7,14 +7,14 @@ const INITIAL_BOOKMARKS = [
         id: 1,
         title: '研究概要',
         group: 'グループA',
-        description: '卒業研究のシステム設計とプロトタイプ開発',
+        members: 3,
         category: '研究システム',
     },
     {
         id: 2,
         title: 'アプリ制作',
         group: 'グループB',
-        description: '日常のスケジュールを管理する便利ツール',
+        members: 4,
         category: '生活・便利ツール',
     },
 ];
@@ -38,20 +38,31 @@ export default function MyPage({ user }) {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">マイページ</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 {user?.name || 'ユーザー'}
-                </Link>
             </div>
 
+            {/* プロフィールカード */}
             <section className="content-card">
                 <div className="d-flex flex-wrap align-items-center gap-3">
                     <div className="profile-icon">👤</div>
 
                     <div className="flex-grow-1">
-                        <h2 className="profile-name mb-1">山田太郎</h2>
+                        <h2 className="profile-name mb-1">
+                            {user?.name || '山田太郎'}
+                            {isAdmin && (
+                                <span className="badge bg-secondary ms-2 fs-6 align-middle">
+                                    管理者
+                                </span>
+                            )}
+                        </h2>
                         <p className="profile-info mb-0">
-                            学籍番号：123456<br />
-                            所属：2027年度
+                            {isAdmin ? (
+                                <>権限：管理者アカウント</>
+                            ) : (
+                                <>
+                                    学籍番号：123456<br />
+                                    所属：2027年度
+                                </>
+                            )}
                         </p>
                     </div>
 
@@ -61,6 +72,7 @@ export default function MyPage({ user }) {
                 </div>
             </section>
 
+            {/* 一覧カード */}
             <section className="content-card">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div className="d-flex flex-wrap">
@@ -76,10 +88,10 @@ export default function MyPage({ user }) {
 
                         <button
                             type="button"
-                            className={`tab-button ${activeTab === 'favorites' ? 'active' : ''}`}
-                            onClick={() => setActiveTab('favorites')}
+                            className={`tab-button ${activeTab === 'bookmarks' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('bookmarks')}
                         >
-                            お気に入り一覧
+                            ブックマーク一覧
                         </button>
                     </div>
 
@@ -94,7 +106,8 @@ export default function MyPage({ user }) {
                     )}
                 </div>
 
-                {activeTab === 'posts' && (
+                {/* ================= 投稿一覧（一般ユーザーのみ） ================= */}
+                {!isAdmin && activeTab === 'posts' && (
                     <div className="row g-3">
                         <div className="col-12 col-sm-6">
                             <article className="border rounded-3 p-3 h-100">
@@ -118,25 +131,57 @@ export default function MyPage({ user }) {
                     </div>
                 )}
 
-                {activeTab === 'favorites' && (
-                    <div className="row g-3">
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">お気に入りの研究</h3>
-                                <p className="post-description mb-0">保存した卒業研究</p>
-                            </article>
+                {/* ================= ブックマーク一覧（卒業研究一覧から移植したカードデザイン） ================= */}
+                {activeTab === 'bookmarks' && (
+                    bookmarks.length > 0 ? (
+                        <div className="research-grid">
+                            {bookmarks.map((item) => (
+                                <article key={item.id} className="research-card">
+                                    <div className="research-image">写真</div>
+                                    <div className="research-body">
+                                        <div className="group-name">{item.group}</div>
+                                        <h3 className="research-title">{item.title}</h3>
+                                        <div className="research-info">
+                                            <span>メンバー {item.members}人</span>
+                                        </div>
+                                        <div className="card-actions">
+                                            <span className="badge text-bg-light">{item.category}</span>
+                                            <div className="d-flex gap-2">
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline-secondary btn-sm"
+                                                    onClick={() => handleRemoveBookmark(item.id)}
+                                                >
+                                                    解除
+                                                </button>
+                                                <Link
+                                                    to={isAdmin ? '/admin-research-detail?from=mypage' : '/research-detail?from=mypage'}
+                                                    className="btn btn-primary btn-sm"
+                                                >
+                                                    詳細
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
                         </div>
-                    </div>
+                    ) : (
+                        <p className="text-secondary text-center py-4 mb-0">
+                            ブックマークした卒業研究はありません。
+                        </p>
+                    )
                 )}
             </section>
 
-            {/* モーダル表示 */}
-            <DiaryEditModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                from="mypage"
-            />
+            {/* モーダル表示（一般ユーザー用） */}
+            {!isAdmin && (
+                <DiaryEditModal
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                    from="mypage"
+                />
+            )}
         </main>
     );
 }

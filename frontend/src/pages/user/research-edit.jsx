@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 function getSavedData() {
     try {
@@ -12,7 +12,6 @@ function getSavedData() {
 export default function ResearchEdit() {
     const navigate = useNavigate();
     const savedData = getSavedData();
-    const imageInputRef = useRef(null);
 
     const [title, setTitle] = useState(savedData?.title || 'タイトル');
     const [group, setGroup] = useState(savedData?.group || 'グループA');
@@ -47,10 +46,7 @@ export default function ResearchEdit() {
         reader.readAsDataURL(file);
     };
 
-    const removeImage = () => {
-        setResearchImage('');
-        if (imageInputRef.current) imageInputRef.current.value = '';
-    };
+    const removeImage = () => setResearchImage('');
 
     const handleSubmit = (event) => {
         event.preventDefault();
@@ -66,11 +62,6 @@ export default function ResearchEdit() {
 
     return (
         <main className="main-content flex-grow-1 page-content research-edit-wrapper">
-            <div className="top-header">
-                <h1 className="page-title">卒研編集</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">👤 ユーザー</Link>
-            </div>
-
             <div className="content-card">
                 <button type="button" onClick={() => navigate('/research-detail')} className="back-link border-0 bg-transparent p-0 mb-3">
                     ← 卒研詳細に戻る
@@ -141,12 +132,14 @@ export default function ResearchEdit() {
                             )}
                         </div>
 
-                        <div className="input-group mt-3">
-                            <input ref={imageInputRef} type="file" className="form-control edit-form-control" accept="image/*" onChange={handleImageChange} />
-                            {researchImage && (
-                                <button type="button" className="btn btn-outline-secondary" onClick={removeImage} title="選択を取り消す">✕</button>
-                            )}
-                        </div>
+                        <input type="file" className="form-control edit-form-control mt-3" accept="image/*" onChange={handleImageChange} />
+
+                        {researchImage && (
+                            <button type="button" className="btn btn-outline-secondary btn-sm mt-2" onClick={removeImage}>
+                                画像を削除
+                            </button>
+                        )}
+
                         <p className="image-note">画像ファイルを選択できます。</p>
                     </div>
 

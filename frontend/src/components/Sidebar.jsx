@@ -116,8 +116,8 @@ export default function Sidebar({ user, onLogout }) {
                 </nav>
 
                 <div className="logout">
-                    <Link
-                        to="/login"
+                    <button
+                        type="button"
                         className="btn btn-outline-secondary btn-sm w-100"
                         onClick={() => {
                             closeMenu();
@@ -125,7 +125,7 @@ export default function Sidebar({ user, onLogout }) {
                         }}
                     >
                         ログアウト →
-                    </Link>
+                    </button>
                 </div>
             </aside>
         </>

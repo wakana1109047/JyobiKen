@@ -28,9 +28,6 @@ export default function AdminResearchEdit() {
         <main className="main-content flex-grow-1 page-content">
             <div className="top-header">
                 <h1 className="page-title">詳細編集</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 山田太郎
-                </Link>
             </div>
 
             <section className="content-card">

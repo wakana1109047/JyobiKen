@@ -1,19 +1,39 @@
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { apiRequest } from "../../api"
 
 export default function Login({ onLogin }) {
     const navigate = useNavigate()
+    const location = useLocation()
+    const [submitError, setSubmitError] = useState('')
+
     const { register, handleSubmit, formState: { errors } } = useForm({
         defaultValues: { email: '', password: '' },
     })
 
-    const onsubmit = (data) => {
-        console.log('ログイン送信データ:', data)
-        if (onLogin) onLogin({ name: 'ログインユーザー', role: 'user' })
-        navigate('/')
+    const onsubmit = async (data) => {
+        setSubmitError('')
+        try {
+            await apiRequest('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    email: data.email.trim().toLowerCase(),
+                    password: data.password,
+                }),
+            })
+            const currentUser = await apiRequest('/api/me')
+            onLogin(currentUser.account)
+            if (currentUser.account.role === 'ADMIN') {
+                navigate('/admin-home', { replace: true })
+            } else {
+                navigate('/', { replace: true })
+            }
+        } catch (error) {
+            setSubmitError(error.message)
+        }
     }
-
-    const onerror = (error) => console.log('フォームエラー:', error)
 
     return (
         <div>
@@ -23,7 +43,12 @@ export default function Login({ onLogin }) {
                         <h1 className="login-title text-center mb-2">ログイン</h1>
                         <p className="text-secondary small text-center mb-4">アカウントにログインしてください</p>
 
-                        <form id="loginForm" onSubmit={handleSubmit(onsubmit, onerror)} noValidate>
+                        {location.state?.message && (
+                            <div className="alert alert-success" role="status">{location.state.message}</div>
+                        )}
+                        {submitError && <div className="alert alert-danger" role="alert">{submitError}</div>}
+
+                        <form id="loginForm" onSubmit={handleSubmit(onsubmit)} noValidate>
                             {/* メールアドレス */}
                             <div className="mb-4">
                                 <label htmlFor="email" className="form-label auth-form-label fw-bold">メールアドレス</label>
@@ -35,7 +60,7 @@ export default function Login({ onLogin }) {
                                     autoComplete="email"
                                     {...register('email', {
                                         required: 'メールアドレスは必須です',
-                                        pattern: { value: /^[a-z]\.[a-z]{1,20}\.sys\d+@morijyobi\.ac\.jp$/i, message: '学校のメールアドレスを入力してください' }
+                                        pattern: { value: /^[^@\s]+@morijyobi\.ac\.jp$/i, message: '学校のメールアドレスを入力してください' }
                                     })}
                                 />
                                 <div className="invalid-feedback">{errors.email?.message}</div>

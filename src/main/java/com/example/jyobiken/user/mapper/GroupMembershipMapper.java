@@ -1,6 +1,6 @@
 package com.example.jyobiken.user.mapper;
 
-import com.example.jyobiken.user.dto.GroupMembershipResponse;
+import com.example.jyobiken.user.dto.GroupMemberResponse;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -10,7 +10,7 @@ public interface GroupMembershipMapper {
 
     // 脱退
     @Delete("""
-        DELETE FROM group_membership
+        DELETE FROM group_members
         WHERE group_id = #{groupId}
           AND user_id = #{userId}
     """)
@@ -21,30 +21,30 @@ public interface GroupMembershipMapper {
 
     // 役割変更
     @Update("""
-        UPDATE group_membership
-        SET group_role = #{role}
+        UPDATE group_members
+        SET role = #{role}
         WHERE group_id = #{groupId}
           AND user_id = #{userId}
     """)
     int updateRole(
             @Param("groupId") Long groupId,
             @Param("userId") Long userId,
-            @Param("role") com.example.jyobiken.user.entity.GroupRole role);
+            @Param("role") String role);
 
     @Insert("""
-        INSERT INTO group_membership (group_id, user_id, group_role)
+        INSERT INTO group_members (group_id, user_id, role)
         VALUES (#{groupId}, #{userId}, #{role})
     """)
     int addMember(
             @Param("groupId") Long groupId,
             @Param("userId") Long userId,
-            @Param("role") com.example.jyobiken.user.entity.GroupRole role
+            @Param("role") String role
     );
 
     // 役割取得
     @Select("""
-        SELECT group_role
-        FROM group_membership
+        SELECT UPPER(role)
+        FROM group_members
         WHERE group_id = #{groupId}
           AND user_id = #{userId}
     """)
@@ -55,9 +55,9 @@ public interface GroupMembershipMapper {
 
     @Select("""
         SELECT COUNT(*)
-        FROM group_membership
+        FROM group_members
         WHERE group_id = #{groupId}
-          AND group_role = 'LEADER'
+          AND role = 'leader'
     """)
     int countLeaders(@Param("groupId") Long groupId);
 
@@ -66,13 +66,13 @@ public interface GroupMembershipMapper {
         SELECT
             gm.group_id AS groupId,
             rg.name AS groupName,
-            gm.group_role AS role
-        FROM group_membership gm
-        JOIN research_group rg
+            UPPER(gm.role) AS role
+        FROM group_members gm
+        JOIN groups rg
           ON rg.id = gm.group_id
         WHERE gm.user_id = #{userId}
-          AND LOWER(rg.status) <> 'deleted'
+          AND rg.status <> 'deleted'
         ORDER BY rg.name, gm.group_id
     """)
-    List<GroupMembershipResponse> findByUserId(Long userId);
+    List<GroupMemberResponse> findByUserId(Long userId);
 }

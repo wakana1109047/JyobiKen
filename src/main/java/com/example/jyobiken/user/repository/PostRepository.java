@@ -27,7 +27,7 @@ public class PostRepository {
                    p.published_at, p.created_at, p.updated_at
             FROM posts p
             JOIN projects pr ON pr.id = p.project_id
-            JOIN app_user u ON u.id = p.created_by_user_id
+            JOIN users u ON u.id = p.created_by_user_id
             """;
 
     public List<PostResponse> timeline(Long currentUserId, String keyword) {

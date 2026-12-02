@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function KanpuRegister() {
     const navigate = useNavigate();
@@ -42,7 +42,6 @@ export default function KanpuRegister() {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">カンプ登録</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">👤 ユーザー</Link>
             </div>
 
             <a href="#" onClick={handleBack} className="back-link">← 日誌投稿・編集画面に戻る</a>

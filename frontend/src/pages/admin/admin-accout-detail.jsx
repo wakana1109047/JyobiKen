@@ -13,9 +13,6 @@ export default function AdminAccountDetail() {
         <main className="main-content">
             <div className="top-header">
                 <h1 className="page-title">アカウント詳細</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 山田太郎
-                </Link>
             </div>
 
             <section className="content-card">

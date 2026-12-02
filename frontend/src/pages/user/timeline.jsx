@@ -1,94 +1,47 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-
-const initialDiaries = [
-    {
-        id: 1,
-        author: 'mine',
-        userName: '山田太郎',
-        date: '2026年10月27日',
-        title: '活動記録',
-        text: '今日の卒業研究では、アプリの画面設計を進めました。',
-        searchKeywords: '活動記録 研究 制作',
-        likes: 3,
-        isLiked: false,
-        showComments: false,
-        comments: [
-            { id: 101, userName: '佐藤花子', text: '画面設計お疲れ様です！進捗順調ですね。', date: '2026年10月27日' }
-        ],
-    },
-    {
-        id: 2,
-        author: 'other',
-        userName: '佐藤花子',
-        date: '2026年10月26日',
-        title: '画面設計',
-        text: '画面のデザインをチームで相談しました。',
-        searchKeywords: '画面設計 デザイン',
-        likes: 5,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-    {
-        id: 3,
-        author: 'other',
-        userName: '鈴木花子',
-        date: '2026年10月25日',
-        title: '進捗報告',
-        text: 'プログラムの実装を少しずつ進めています。',
-        searchKeywords: '進捗 報告 プログラム',
-        likes: 0,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-];
+import { apiRequest } from '../../api';
 
 export default function Timeline() {
-    const [diaries, setDiaries] = useState([]);
+    const [diaries /* , setDiaries */] = useState(initialDiaries);
+
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
     const [filter, setFilter] = useState('all');
-    const [commentInputs, setCommentInputs] = useState({});
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(true);
+    // const [commentInputs, setCommentInputs] = useState({});
 
     const location = useLocation();
 
     useEffect(() => {
-        const load = async () => {
-            setLoading(true);
-            setError('');
-            try {
-                const path = filter === 'mine'
-                    ? '/api/posts/mine'
-                    : `/api/posts/timeline${activeKeyword ? `?keyword=${encodeURIComponent(activeKeyword)}` : ''}`;
-                const posts = await apiRequest(path);
+        let active = true;
+        apiRequest('/api/posts/timeline')
+            .then((posts) => {
+                if (!active) return;
                 setDiaries(posts.map((post) => ({
                     id: post.id,
                     author: post.mine ? 'mine' : 'other',
+                    mine: post.mine,
                     userName: post.authorName,
-                    date: post.publishedAt
-                        ? new Date(post.publishedAt).toLocaleDateString('ja-JP')
-                        : '下書き',
+                    date: new Date(post.createdAt).toLocaleDateString('ja-JP'),
                     title: post.title,
                     text: post.content,
-                    projectName: post.projectName,
-                    searchKeywords: '',
+                    searchKeywords: post.projectName || '',
                     likes: 0,
                     isLiked: false,
                     showComments: false,
                     comments: [],
                 })));
-            } catch (e) {
-                setError(e.message);
-            } finally {
-                setLoading(false);
-            }
+            })
+            .catch((loadError) => {
+                if (active) setError(loadError.message || '日誌を読み込めませんでした。');
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => {
+            active = false;
         };
-        load();
-    }, [filter, activeKeyword]);
+    }, []);
 
     useEffect(() => {
         if (location.hash) {
@@ -102,7 +55,7 @@ export default function Timeline() {
                 }, 2000);
             }
         }
-    }, [location]);
+    }, [location, diaries.length]);
 
     const handleSearch = () => {
         setActiveKeyword(searchQuery.trim().toLowerCase());
@@ -114,72 +67,62 @@ export default function Timeline() {
         }
     };
 
-    const handleToggleLike = (id) => {
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    const isLiked = !diary.isLiked;
-                    return {
-                        ...diary,
-                        isLiked,
-                        likes: isLiked ? diary.likes + 1 : diary.likes - 1,
-                    };
-                }
-                return diary;
-            })
-        );
-    };
+    // const handleToggleLike = (id) => {
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 const isLiked = !diary.isLiked;
+    //                 return {
+    //                     ...diary,
+    //                     isLiked,
+    //                     likes: isLiked ? diary.likes + 1 : diary.likes - 1,
+    //                 };
+    //             }
+    //             return diary;
+    //         })
+    //     );
+    // };
 
-    const handleToggleComments = (id) => {
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    return { ...diary, showComments: !diary.showComments };
-                }
-                return diary;
-            })
-        );
-    };
+    // const handleToggleComments = (id) => {
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 return { ...diary, showComments: !diary.showComments };
+    //             }
+    //             return diary;
+    //         })
+    //     );
+    // };
 
-    const handleCommentInputChange = (id, value) => {
-        setCommentInputs((prev) => ({ ...prev, [id]: value }));
-    };
+    // const handleCommentInputChange = (id, value) => {
+    //     setCommentInputs((prev) => ({ ...prev, [id]: value }));
+    // };
 
-    const handleAddComment = (id) => {
-        const text = commentInputs[id]?.trim();
-        if (!text) return;
+    // const handleAddComment = (id) => {
+    //     const text = commentInputs[id]?.trim();
+    //     if (!text) return;
 
-        const newComment = {
-            id: Date.now(),
-            userName: '自分（ログインユーザー）',
-            text: text,
-            date: '2026年10月28日',
-        };
+    //     const newComment = {
+    //         id: Date.now(),
+    //         userName: '自分（ログインユーザー）',
+    //         text: text,
+    //         date: '2026年10月28日',
+    //     };
 
-        setDiaries((prevDiaries) =>
-            prevDiaries.map((diary) => {
-                if (diary.id === id) {
-                    return {
-                        ...diary,
-                        comments: [...diary.comments, newComment],
-                    };
-                }
-                return diary;
-            })
-        );
+    //     setDiaries((prevDiaries) =>
+    //         prevDiaries.map((diary) => {
+    //             if (diary.id === id) {
+    //                 return {
+    //                     ...diary,
+    //                     comments: [...diary.comments, newComment],
+    //                 };
+    //             }
+    //             return diary;
+    //         })
+    //     );
 
-        setCommentInputs((prev) => ({ ...prev, [id]: '' }));
-    };
-
-    const handleDelete = async (id) => {
-        if (!window.confirm('この日誌を削除しますか？')) return;
-        try {
-            await apiRequest(`/api/posts/${id}`, { method: 'DELETE' });
-            setDiaries((prev) => prev.filter((diary) => diary.id !== id));
-        } catch (e) {
-            setError(e.message);
-        }
-    };
+    //     setCommentInputs((prev) => ({ ...prev, [id]: '' }));
+    // };
 
     const filteredDiaries = diaries.filter((diary) => {
         const contentText = `${diary.title} ${diary.text} ${diary.userName} ${diary.searchKeywords}`.toLowerCase();
@@ -193,9 +136,6 @@ export default function Timeline() {
         <main className="main-content flex-grow-1 page-content">
             <div className="top-header">
                 <h1 className="page-title">タイムライン</h1>
-                <Link to="/mypage" className="user-name text-decoration-none text-dark">
-                    👤 ユーザー
-                </Link>
             </div>
 
             <section className="content-card p-3 mb-4">
@@ -241,7 +181,9 @@ export default function Timeline() {
             </section>
 
             <section>
-                {filteredDiaries.map((diary) => (
+                {loading && <p className="text-center text-secondary py-4" role="status">読み込み中...</p>}
+                {error && <p className="alert alert-danger" role="alert">{error}</p>}
+                {!loading && !error && filteredDiaries.map((diary) => (
                     <article
                         key={diary.id}
                         id={`post-${diary.id}`}
@@ -258,7 +200,8 @@ export default function Timeline() {
                         <h2 className="diary-title h5 mt-3">{diary.title}</h2>
                         <p className="diary-text mb-0">{diary.text}</p>
 
-                        <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
+                        {/* いいね・コメント機能（一時非表示） */}
+                        {/* <div className="post-actions d-flex gap-3 mt-3 pt-2 border-top">
                             <button
                                 type="button"
                                 className={`action-button btn btn-link text-decoration-none p-0 ${diary.isLiked ? 'text-danger fw-bold' : 'text-secondary'}`}
@@ -274,24 +217,15 @@ export default function Timeline() {
                             >
                                 💬 コメント {diary.comments.length > 0 && `(${diary.comments.length})`}
                             </button>
-                        </div>
-                        {diary.author === 'mine' && (
-                            <div className="d-flex gap-3 mt-2">
+                            {diary.mine && (
                                 <Link
-                                    to={`/diary-edit?id=${diary.id}&from=timeline`}
-                                    className="small text-primary text-decoration-none"
+                                    to={`/diary-edit?id=${encodeURIComponent(diary.id)}&from=timeline`}
+                                    className="action-button btn btn-link text-decoration-none p-0"
                                 >
                                     編集
                                 </Link>
-                                <button
-                                    type="button"
-                                    className="btn btn-link small text-danger p-0 text-decoration-none"
-                                    onClick={() => handleDelete(diary.id)}
-                                >
-                                    削除
-                                </button>
-                            </div>
-                        )}
+                            )}
+                        </div>
 
                         {diary.showComments && (
                             <div className="mt-3 pt-3 border-top bg-light p-3 rounded">
@@ -333,14 +267,16 @@ export default function Timeline() {
                                     </button>
                                 </div>
                             </div>
-                        )}
+                        )} */}
                     </article>
                 ))}
             </section>
 
-            {filteredDiaries.length === 0 && (
+            {!loading && !error && filteredDiaries.length === 0 && (
                 <p className="text-center text-secondary py-4">
                     該当する日誌がありません。
                 </p>
             )}
         </main>
+    );
+}
