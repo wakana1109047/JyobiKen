@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export default function KanpuRegister() {
     const navigate = useNavigate();
@@ -9,11 +9,7 @@ export default function KanpuRegister() {
     const videoInputRef = useRef(null);
     const documentInputRef = useRef(null);
 
-    const [formData, setFormData] = useState({
-        video: null,
-        summary: '',
-        document: null,
-    });
+    const [formData, setFormData] = useState({ video: null, summary: '', document: null });
 
     const handleTextChange = (e) => {
         const { name, value } = e.target;
@@ -22,28 +18,18 @@ export default function KanpuRegister() {
 
     const handleFileChange = (e) => {
         const { name, files } = e.target;
-        if (files && files[0]) {
-            setFormData((prev) => ({ ...prev, [name]: files[0] }));
-        }
+        if (files && files[0]) setFormData((prev) => ({ ...prev, [name]: files[0] }));
     };
 
     const handleFileClear = (name) => {
         setFormData((prev) => ({ ...prev, [name]: null }));
-        if (name === 'video' && videoInputRef.current) {
-            videoInputRef.current.value = '';
-        }
-        if (name === 'document' && documentInputRef.current) {
-            documentInputRef.current.value = '';
-        }
+        if (name === 'video' && videoInputRef.current) videoInputRef.current.value = '';
+        if (name === 'document' && documentInputRef.current) documentInputRef.current.value = '';
     };
 
     const handleBack = (e) => {
         e.preventDefault();
-        if (from) {
-            navigate(`/diary-edit?from=${encodeURIComponent(from)}`);
-        } else {
-            navigate('/diary-edit');
-        }
+        navigate(from ? `/diary-edit?from=${encodeURIComponent(from)}` : '/diary-edit');
     };
 
     const handleSubmit = (e) => {
@@ -58,41 +44,19 @@ export default function KanpuRegister() {
                 <h1 className="page-title">カンプ登録</h1>
             </div>
 
-            <a href="#" onClick={handleBack} className="back-link">
-                ← 日誌投稿・編集画面に戻る
-            </a>
-
-            <p className="description">
-                カンプで使用する資料や動画を登録できます。
-            </p>
+            <a href="#" onClick={handleBack} className="back-link">← 日誌投稿・編集画面に戻る</a>
+            <p className="text-secondary small">カンプで使用する資料や動画を登録できます。</p>
 
             <form onSubmit={handleSubmit}>
                 <section className="content-card">
                     <h2 className="section-title">動画</h2>
                     <div className="upload-area">
                         <div className="upload-icon">🎬</div>
-                        <p className="text-secondary small">
-                            動画ファイルを選択してください
-                        </p>
+                        <p className="text-secondary small">動画ファイルを選択してください</p>
                         <div className="input-group">
-                            <input
-                                ref={videoInputRef}
-                                type="file"
-                                className="form-control"
-                                id="video"
-                                name="video"
-                                accept="video/*"
-                                onChange={handleFileChange}
-                            />
+                            <input ref={videoInputRef} type="file" className="form-control upload-file-input" id="video" name="video" accept="video/*" onChange={handleFileChange} />
                             {formData.video && (
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-secondary"
-                                    onClick={() => handleFileClear('video')}
-                                    title="選択を取り消す"
-                                >
-                                    ✕
-                                </button>
+                                <button type="button" className="btn btn-outline-secondary" onClick={() => handleFileClear('video')} title="選択を取り消す">✕</button>
                             )}
                         </div>
                     </div>
@@ -101,18 +65,8 @@ export default function KanpuRegister() {
                 <section className="content-card">
                     <h2 className="section-title">まとめテキスト</h2>
                     <div className="mb-3">
-                        <label htmlFor="summary" className="form-label">
-                            内容
-                        </label>
-                        <textarea
-                            id="summary"
-                            name="summary"
-                            className="form-control"
-                            rows={5}
-                            placeholder="カンプのまとめを入力してください"
-                            value={formData.summary}
-                            onChange={handleTextChange}
-                        />
+                        <label htmlFor="summary" className="form-label">内容</label>
+                        <textarea id="summary" name="summary" className="form-control" rows={5} placeholder="カンプのまとめを入力してください" value={formData.summary} onChange={handleTextChange} />
                     </div>
                 </section>
 
@@ -120,44 +74,19 @@ export default function KanpuRegister() {
                     <h2 className="section-title">ダウンロード資料</h2>
                     <div className="upload-area">
                         <div className="upload-icon">📁</div>
-                        <p className="text-secondary small">
-                            PDFや資料ファイルを選択してください
-                        </p>
+                        <p className="text-secondary small">PDFや資料ファイルを選択してください</p>
                         <div className="input-group">
-                            <input
-                                ref={documentInputRef}
-                                type="file"
-                                className="form-control"
-                                id="document"
-                                name="document"
-                                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx"
-                                onChange={handleFileChange}
-                            />
+                            <input ref={documentInputRef} type="file" className="form-control upload-file-input" id="document" name="document" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx" onChange={handleFileChange} />
                             {formData.document && (
-                                <button
-                                    type="button"
-                                    className="btn btn-outline-secondary"
-                                    onClick={() => handleFileClear('document')}
-                                    title="選択を取り消す"
-                                >
-                                    ✕
-                                </button>
+                                <button type="button" className="btn btn-outline-secondary" onClick={() => handleFileClear('document')} title="選択を取り消す">✕</button>
                             )}
                         </div>
                     </div>
                 </section>
 
                 <div className="d-flex justify-content-end gap-2">
-                    <button
-                        type="button"
-                        className="btn btn-outline-secondary"
-                        onClick={handleBack}
-                    >
-                        キャンセル
-                    </button>
-                    <button type="submit" className="btn btn-primary px-4">
-                        登録する
-                    </button>
+                    <button type="button" className="btn btn-outline-secondary" onClick={handleBack}>キャンセル</button>
+                    <button type="submit" className="btn btn-primary px-4">登録する</button>
                 </div>
             </form>
         </main>
