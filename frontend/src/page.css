@@ -642,10 +642,11 @@ header {
         gap: 10px;
     }
 
-    .button-area .btn,
+    .button-area .action-btn,
     .save-button {
         width: 100%;
     }
+
 
     .notification-item {
         padding: 14px 12px;
