@@ -1,58 +1,39 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../../api';
 
-const INITIAL_RESEARCH_DATA = [
-  {
-    id: 1,
-    title: '研究概要',
-    category: '研究システム',
-    year: '2027',
-    group: 'グループA',
-    description: '卒業研究のシステム設計とプロトタイプ開発',
-    members: 3,
-    likes: 2,
-    isLiked: false,
-  },
-  {
-    id: 2,
-    title: 'アプリ制作',
-    category: '生活・便利ツール',
-    year: '2027',
-    group: 'グループB',
-    description: '日常のスケジュールを管理する便利ツール',
-    members: 4,
-    likes: 2,
-    isLiked: false,
-  },
-  {
-    id: 3,
-    title: 'Webシステム',
-    category: '研究システム',
-    year: '2028',
-    group: 'グループC',
-    description: '学内の情報共有を効率化するWebアプリケーション',
-    members: 3,
-    likes: 1,
-    isLiked: false,
-  },
-  {
-    id: 4,
-    title: '便利ツール',
-    category: 'その他',
-    year: '2028',
-    group: 'グループD',
-    description: '作業効率を向上させるユーティリティツール',
-    members: 2,
-    likes: 2,
-    isLiked: false,
-  },
-];
 
 export default function Home() {
-  const [researchList] = useState(INITIAL_RESEARCH_DATA);
+  const [researchList, setResearchList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [keyword, setKeyword] = useState('');
   const [category, setCategory] = useState('');
   const [year, setYear] = useState('');
+
+  useEffect(() => {
+    const loadProjects = async () => {
+      try {
+        const response = await apiRequest('/api/projects')
+        const projects = response.items.map((project) => ({
+          id: project.id,
+          title: project.title,
+          category: project.category,
+          year: String(project.academicYear),
+          group: project.groupName,
+          description: project.summary ?? '',
+        }));
+
+        setResearchList(projects);
+      } catch (error) {
+        setError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProjects();
+  }, []);
 
   const filteredList = useMemo(() => {
     return researchList.filter((item) => {
@@ -157,7 +138,13 @@ export default function Home() {
       </section>
 
       {/* 卒業研究カード一覧（マイページから移植したカードデザイン） */}
-      {filteredList.length > 0 ? (
+      {loading ? (
+        <p role="status">研究一覧を読み込み中……</p>
+      ) : error ? (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      ) : filteredList.length > 0 ? (
         <section className="row g-3">
           {filteredList.map((item) => (
             <div key={item.id} className="col-12 col-sm-6">
