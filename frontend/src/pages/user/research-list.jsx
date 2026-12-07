@@ -157,7 +157,9 @@ export default function Home() {
                 </p>
                 <div className="d-flex justify-content-between align-items-center mt-auto">
                   <span className="badge text-bg-light">{item.category}</span>
-                  <Link to="/research-detail" className="btn btn-primary btn-sm">
+                  <Link
+                    to={`/research-detail?id=${item.id}`}
+                    className="btn btn-primary btn-sm">
                     詳細を見る
                   </Link>
                 </div>
