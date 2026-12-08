@@ -1,23 +1,74 @@
-import React from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { apiRequest } from '../../api';
 
 export default function ResearchDetail() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+    const projectId = searchParams.get('id');
     const from = searchParams.get('from');
+
+    const [project, setProject] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let active = true;
+
+        const loadProject = async() => {
+            setLoading(true);
+            setError('');
+            setProject(null);
+
+            try{
+                if(!projectId){
+                    throw new Error('研究IDが指定されていません');
+                }
+                const result = await apiRequest(
+                    `/api/projects/${encodeURIComponent(projectId)}`           
+                );
+
+                if(active){
+                    setProject(result);
+                }
+            } catch (error){
+                if(active){
+                    setError(error.message);
+                }
+            } finally {
+                if(active) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        loadProject();
+
+        return () => {
+            active = false;
+        };
+    }, [projectId]);
 
     // マイページから来た場合は /mypage、それ以外はトップ（卒業研究一覧）に戻る
     const backPath = from === 'mypage' ? '/mypage' : '/';
     const backButtonLabel = from === 'mypage' ? 'マイページに戻る' : '一覧に戻る';
 
-    // メンバーデータの例（動的に表示可能）
-    const members = [
-        '山田花子',
-        '山田花子',
-        '山田花子',
-        '山田花子',
-        '山田花子'
-    ];
+    if(loading){
+        return(
+            <main className="main-content">
+                <p role="status">研究詳細を読み込み中……</p>
+            </main>
+        );
+    }
+
+    if(error || !project){
+    return(
+        <main className="main-content">
+            <p className="text-danger" role="alert">{error || '研究情報を取得できませんでした'}</p>
+            <Link to={backPath}>戻る</Link>
+        </main>
+        );
+    }
 
     return (
         <main className="main-content">
@@ -35,11 +86,11 @@ export default function ResearchDetail() {
                 </div>
 
                 <h1 className="research-title mb-2">
-                    タイトル
+                    {project.title}
                 </h1>
 
                 <p className="text-secondary small mb-4">
-                    グループA 2027年度卒業研究
+                    {project.groupName} {project.academicYear}年度卒業研究
                 </p>
 
                 {/* 研究概要 */}
@@ -48,7 +99,7 @@ export default function ResearchDetail() {
                         研究概要
                     </h2>
                     <div className="border rounded-2 p-3">
-                        卒業研究の内容をここに表示します。
+                        {project.summary || '概要は未登録です。'}
                     </div>
                 </div>
 
@@ -58,17 +109,18 @@ export default function ResearchDetail() {
                         メンバー
                     </h2>
                     <div className="member-list">
-                        {members.map((member, index) => (
-                            <span key={index} className="member">
-                                👤 {member}
-                            </span>
-                        ))}
+                        {project.members.length === 0 ? ( <p>メンバーは登録されていません</p>) : (
+                            project.members.map((member) => (
+                                <span key={member.id} className="member">👤 {member.name}
+                                </span>
+                            ))
+                        )}
                     </div>
                 </div>
 
                 {/* 研究内容 */}
-                <div className="research-description">
-                    研究内容・画像など
+                <div className="research-description" style={{ whiteSpace: 'pre-wrap'}}>
+                    {project.details || '研究内容は未登録です。'}
                 </div>
 
                 {/* ボタンエリア */}
