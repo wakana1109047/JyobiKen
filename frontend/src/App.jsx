@@ -26,6 +26,9 @@ import PLDetail from './pages/leader/PLDetail';
 // 管理者（admin）
 import AdminResearchDetail from './pages/admin/admin-research-detail';
 
+import './page.css';
+import './App.css';
+
 function AppContent({ user, setUser }) {
     const location = useLocation();
 
