@@ -1,58 +1,49 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-
-const initialDiaries = [
-    {
-        id: 1,
-        author: 'mine',
-        userName: '山田太郎',
-        date: '2026年10月27日',
-        title: '活動記録',
-        text: '今日の卒業研究では、アプリの画面設計を進めました。',
-        searchKeywords: '活動記録 研究 制作',
-        likes: 3,
-        isLiked: false,
-        showComments: false,
-        comments: [
-            { id: 101, userName: '佐藤花子', text: '画面設計お疲れ様です！進捗順調ですね。', date: '2026年10月27日' }
-        ],
-    },
-    {
-        id: 2,
-        author: 'other',
-        userName: '佐藤花子',
-        date: '2026年10月26日',
-        title: '画面設計',
-        text: '画面のデザインをチームで相談しました。',
-        searchKeywords: '画面設計 デザイン',
-        likes: 5,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-    {
-        id: 3,
-        author: 'other',
-        userName: '鈴木花子',
-        date: '2026年10月25日',
-        title: '進捗報告',
-        text: 'プログラムの実装を少しずつ進めています。',
-        searchKeywords: '進捗 報告 プログラム',
-        likes: 0,
-        isLiked: false,
-        showComments: false,
-        comments: [],
-    },
-];
+import { apiRequest } from '../../api';
 
 export default function Timeline() {
-    const [diaries /* , setDiaries */] = useState(initialDiaries);
+    const [diaries, setDiaries] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
     const [filter, setFilter] = useState('all');
     // const [commentInputs, setCommentInputs] = useState({});
 
     const location = useLocation();
+
+    useEffect(() => {
+        let active = true;
+        apiRequest('/api/posts/timeline')
+            .then((posts) => {
+                if (!active) return;
+                setDiaries(posts.map((post) => ({
+                    id: post.id,
+                    author: post.mine ? 'mine' : 'other',
+                    mine: post.mine,
+                    userName: post.authorName,
+                    date: new Date(post.createdAt).toLocaleDateString('ja-JP'),
+                    title: post.title,
+                    text: post.content,
+                    searchKeywords: post.projectName || '',
+                    likes: 0,
+                    isLiked: false,
+                    showComments: false,
+                    comments: [],
+                })));
+            })
+            .catch((loadError) => {
+                if (active) setError(loadError.message || '日誌を読み込めませんでした。');
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
 
     useEffect(() => {
         if (location.hash) {
@@ -66,7 +57,7 @@ export default function Timeline() {
                 }, 2000);
             }
         }
-    }, [location]);
+    }, [location, diaries.length]);
 
     const handleSearch = () => {
         setActiveKeyword(searchQuery.trim().toLowerCase());
@@ -192,7 +183,9 @@ export default function Timeline() {
             </section>
 
             <section>
-                {filteredDiaries.map((diary) => (
+                {loading && <p className="text-center text-secondary py-4" role="status">読み込み中...</p>}
+                {error && <p className="alert alert-danger" role="alert">{error}</p>}
+                {!loading && !error && filteredDiaries.map((diary) => (
                     <article
                         key={diary.id}
                         id={`post-${diary.id}`}
@@ -226,6 +219,14 @@ export default function Timeline() {
                             >
                                 💬 コメント {diary.comments.length > 0 && `(${diary.comments.length})`}
                             </button>
+                            {diary.mine && (
+                                <Link
+                                    to={`/diary-edit?id=${encodeURIComponent(diary.id)}&from=timeline`}
+                                    className="action-button btn btn-link text-decoration-none p-0"
+                                >
+                                    編集
+                                </Link>
+                            )}
                         </div>
 
                         {diary.showComments && (
@@ -273,7 +274,7 @@ export default function Timeline() {
                 ))}
             </section>
 
-            {filteredDiaries.length === 0 && (
+            {!loading && !error && filteredDiaries.length === 0 && (
                 <p className="text-center text-secondary py-4">
                     該当する日誌がありません。
                 </p>

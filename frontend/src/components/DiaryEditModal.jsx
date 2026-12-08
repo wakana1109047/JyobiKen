@@ -1,19 +1,59 @@
-import { useState } from 'react'; import ReactDOM from 'react-dom';
+import { useEffect, useState } from 'react'; import ReactDOM from 'react-dom';
 import { Link } from 'react-router-dom';
+import { apiRequest } from '../api';
 
 export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
-    const [, setPhoto] = useState(null);
+    const [groups, setGroups] = useState(null);
+    const [groupId, setGroupId] = useState('');
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        let active = true;
+        apiRequest('/api/me')
+            .then((me) => {
+                if (!active) return;
+                setGroups(me.groups || []);
+                if (me.groups?.length === 1) setGroupId(String(me.groups[0].groupId));
+            })
+            .catch((loadError) => {
+                if (active) {
+                    setGroups([]);
+                    setError(loadError.message || '所属グループを読み込めませんでした。');
+                }
+            });
+        return () => {
+            active = false;
+        };
+    }, []);
+
     if (!isOpen) return null;
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        alert('日誌を投稿しました！');
-        setTitle('');
-        setContent('');
-        setPhoto(null);
-        onClose();
+        setSaving(true);
+        setError('');
+        try {
+            await apiRequest('/api/posts', {
+                method: 'POST',
+                body: JSON.stringify({
+                    groupId: Number(groupId),
+                    title,
+                    content,
+                    status: 'published',
+                }),
+            });
+            setTitle('');
+            setContent('');
+            setGroupId('');
+            onClose();
+        } catch (saveError) {
+            setError(saveError.message || '日誌を保存できませんでした。');
+        } finally {
+            setSaving(false);
+        }
     };
 
     // document.body の直下にレンダリングしてサイドバーや親要素の margin-left を回避する
@@ -31,6 +71,33 @@ export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                    {error && <p className="alert alert-danger" role="alert">{error}</p>}
+
+                    <div className="mb-4">
+                        <label htmlFor="diary-group" className="form-label fw-bold small">
+                            投稿先グループ
+                        </label>
+                        <select
+                            id="diary-group"
+                            className="form-select"
+                            value={groupId}
+                            onChange={(e) => setGroupId(e.target.value)}
+                            required
+                            disabled={groups === null || groups.length === 0}
+                        >
+                            <option value="">グループを選択してください</option>
+                            {(groups || []).map((group) => (
+                                <option key={group.groupId} value={group.groupId}>
+                                    {group.groupName}
+                                </option>
+                            ))}
+                        </select>
+                        {groups === null && <p className="small text-muted mt-2 mb-0">所属グループを読み込み中...</p>}
+                        {groups?.length === 0 && !error && (
+                            <p className="small text-danger mt-2 mb-0">投稿できる所属グループがありません。</p>
+                        )}
+                    </div>
+
                     {/* タイトル */}
                     <div className="mb-4">
                         <label htmlFor="diary-title" className="form-label fw-bold small">
@@ -63,20 +130,6 @@ export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
                         ></textarea>
                     </div>
 
-                    {/* 写真 */}
-                    <div className="mb-4">
-                        <label htmlFor="diary-photo" className="form-label fw-bold small">
-                            写真
-                        </label>
-                        <input
-                            type="file"
-                            id="diary-photo"
-                            className="form-control"
-                            accept="image/*"
-                            onChange={(e) => setPhoto(e.target.files[0])}
-                        />
-                    </div>
-
                     {/* ボタン */}
                     <div className="text-end">
                         <button
@@ -86,8 +139,8 @@ export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
                         >
                             キャンセル
                         </button>
-                        <button type="submit" className="btn btn-primary px-4 fw-bold">
-                            投稿する
+                        <button type="submit" className="btn btn-primary px-4 fw-bold" disabled={saving || groups === null || groups.length === 0}>
+                            {saving ? '保存中...' : '投稿する'}
                         </button>
                     </div>
                 </form>

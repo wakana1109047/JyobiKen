@@ -1,6 +1,7 @@
 /* ========================================
    全ページ共通レイアウト
 ======================================== */
+/* 全画面共通：メインコンテンツ領域の余白設定 */
 .page-content {
     padding: 40px;
     min-width: 0;
@@ -22,18 +23,19 @@
 }
 
 /* ==========================================================================
-   ログイン・新規登録・忘れた (Login)
+   ログイン・新規登録・認証系画面 (Login / Register)
    ========================================================================== */
-/* ヘッダー */
+/* 認証画面：共通ヘッダーバー */
 header {
     background: #fff;
     padding: 20px 40px;
     border-bottom: 1px solid #e5e7eb;
-    z-index: 1000;   /* ヘッダーを沈ませる */
+    z-index: 1000;
     position: sticky;
     top: 0;
 }
 
+/* 認証画面：ヘッダー内のサービスロゴ */
 .logo {
     font-size: 25px;
     font-weight: bold;
@@ -41,31 +43,33 @@ header {
     text-decoration: none;
 }
 
-/* ログインエリア */
-.login-area {
-    min-height: calc(100vh - 70px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-}
-
-/* ログインカード */
-.login-card {
+/* 認証画面：ページ全体の背景とレイアウトラッパー */
+.auth-page-wrapper {
     width: 100%;
-    max-width: 420px;
-    border: 1px solid #edf0f3;
-    border-radius: 15px;
+    min-height: 100vh;
+    background: var(--background);
+}
+
+/* 認証画面：上部ヘッダーバー */
+.auth-header {
     background: #fff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    padding: 20px 40px;
+    border-bottom: 1px solid var(--border-color);
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
 }
 
-.login-title {
-    font-size: 26px;
+/* 認証画面：ヘッダー内のサービスロゴ */
+.auth-header .logo {
+    font-size: 25px;
     font-weight: bold;
+    color: var(--main-blue);
+    text-decoration: none;
 }
 
-/* 登録エリア */
+/* 認証画面：フォームカードを中央配置するエリア（ログイン・新規登録共通） */
+.login-area,
 .register-area {
     min-height: calc(100vh - 70px);
     display: flex;
@@ -75,7 +79,17 @@ header {
     width: 100%;
 }
 
-/* 登録カード */
+/* 認証画面：ログインカードの白い外枠 */
+.login-card {
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid #edf0f3;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* 認証画面：新規登録カードの白い外枠 */
 .register-card {
     width: 100%;
     max-width: 460px;
@@ -86,120 +100,104 @@ header {
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
+/* 認証画面：ログイン・新規登録共通のカード枠 */
+.certification-card {
+    width: 100%;
+    border: 1px solid var(--subtle-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* 認証画面：ログインカードの最大幅 */
+.login-size {
+    max-width: 460px;
+}
+
+/* 認証画面：新規登録カードの最大幅 */
+.register-size {
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+/* 認証画面：カード内の見出しタイトル（ログイン・新規登録共通） */
+.login-title,
 .register-title {
     font-size: 26px;
     font-weight: bold;
 }
 
-.description {
-    color: #777;
+/* 認証画面：入力欄ラベル（Bootstrap .form-label の独自拡張） */
+.auth-form-label {
     font-size: 14px;
 }
 
-/* 入力欄 */
-.form-label {
-    font-size: 14px;
-}
-
-.form-control {
+/* 認証画面：テキスト入力欄（Bootstrap .form-control の独自拡張） */
+.auth-form-control {
     min-height: 46px;
     border-color: #d1d5db;
     border-radius: 9px;
 }
 
-.form-control:focus {
+.auth-form-control:focus {
     border-color: var(--main-blue);
     box-shadow: 0 0 0 3px rgba(66, 169, 232, 0.15);
 }
 
-/* ログインボタン */
-.btn-primary {
+/* 認証画面：ログイン・新規登録の送信ボタン */
+.auth-submit-btn {
+    width: 100%;
     min-height: 46px;
-    background: var(--main-blue);
-    border-color: var(--main-blue);
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.btn-primary:hover {
-    background: var(--hover-blue);
-    border-color: var(--hover-blue);
-}
-
-/* 新規登録リンク */
-.register-link {
-    color: var(--hover-blue);
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.register-link:hover {
-    text-decoration: underline;
-}
-
-/* チェックボックス */
-.form-check-input {
-    cursor: pointer;
-}
-
-.form-check-input:checked {
     background-color: var(--main-blue);
     border-color: var(--main-blue);
-}
-
-/* 登録ボタン */
-.btn-primary {
-    min-height: 46px;
-    background: var(--main-blue);
-    border-color: var(--main-blue);
     border-radius: 9px;
+    padding: 12px;
     font-size: 16px;
     font-weight: bold;
 }
 
-.btn-primary:hover {
-    background: var(--hover-blue);
+.auth-submit-btn:hover {
+    background-color: var(--hover-blue);
     border-color: var(--hover-blue);
 }
 
-/* ログインリンク */
+/* 認証画面：新規登録ページ・ログインページへの切り替えリンク */
+.register-link,
 .login-link {
     color: var(--hover-blue);
     font-weight: bold;
     text-decoration: none;
 }
 
+.register-link:hover,
 .login-link:hover {
     text-decoration: underline;
 }
 
-/* スマホ表示 */
+/* 認証画面：チェックボックス（Bootstrap .form-check-input の独自拡張） */
+.auth-check-input {
+    cursor: pointer;
+}
+
+.auth-check-input:checked {
+    background-color: var(--main-blue);
+    border-color: var(--main-blue);
+}
+
+/* 認証画面：スマホ表示 */
 @media (max-width: 480px) {
-    header {
+
+    header,
+    .auth-header {
         padding: 18px 20px;
     }
 
-    .login-area {
-        padding: 25px 15px;
-    }
-
-    .login-card .card-body {
-        padding: 30px 24px !important;
-    }
-
-    .login-title {
-        font-size: 23px;
-    }
-
+    .login-area,
     .register-area {
         padding: 25px 15px;
     }
 
-    .register-card .card-body {
-        padding: 30px 24px !important;
-    }
-
+    .login-title,
     .register-title {
         font-size: 23px;
     }
@@ -208,12 +206,14 @@ header {
 /* ==========================================================================
    研究一覧 (Research List)
 ========================================================================== */
+/* 研究一覧：2列グリッドレイアウト */
 .research-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
+/* 研究一覧：各研究プロジェクトのカード枠 */
 .research-card {
     overflow: hidden;
     background: white;
@@ -226,6 +226,7 @@ header {
     box-shadow: 0 4px 15px rgba(0, 0, 0, .06);
 }
 
+/* 研究一覧：カード上部のサムネイル画像表示エリア */
 .research-image {
     width: 100%;
     height: 150px;
@@ -237,22 +238,26 @@ header {
     font-size: 16px;
 }
 
+/* 研究一覧：カード内のテキスト情報エリア */
 .research-body {
     padding: 15px;
 }
 
+/* 研究一覧：研究グループ名ラベル */
 .group-name {
     color: #777;
     font-size: 12px;
     margin-bottom: 5px;
 }
 
+/* 研究一覧・研究詳細：研究タイトル */
 .research-title {
     font-size: 16px;
     font-weight: bold;
     margin-bottom: 12px;
 }
 
+/* 研究一覧：メンバー数や更新日などの補足情報行 */
 .research-info {
     display: flex;
     justify-content: space-between;
@@ -263,6 +268,7 @@ header {
     font-size: 12px;
 }
 
+/* 研究一覧：カード下部の詳細・編集ボタン配置行 */
 .card-actions {
     display: flex;
     justify-content: space-between;
@@ -270,6 +276,7 @@ header {
     gap: 8px;
 }
 
+/* 研究一覧：該当データがない場合のメッセージ枠 */
 .empty-message {
     display: none;
     padding: 35px;
@@ -282,6 +289,7 @@ header {
 /* ==========================================================================
    マイページ (MyPage)
 ========================================================================== */
+/* マイページ：丸型のプロフィールアイコン枠 */
 .profile-icon {
     width: 64px;
     height: 64px;
@@ -294,21 +302,25 @@ header {
     flex-shrink: 0;
 }
 
+/* マイページ：ユーザー表示名 */
 .profile-name {
     font-size: 20px;
     font-weight: bold;
 }
 
+/* マイページ：学籍番号・学科・自己紹介などのプロフィール補足文 */
 .profile-info {
     font-size: 13px;
     color: #777;
     line-height: 1.8;
 }
 
+/* マイページ：プロフィール編集リンクボタン */
 .profile-edit {
     font-size: 12px;
 }
 
+/* マイページ：投稿・日誌切り替えタブボタン */
 .tab-button {
     border: none;
     background: transparent;
@@ -324,6 +336,7 @@ header {
     font-weight: bold;
 }
 
+/* マイページ：投稿一覧カードのサムネイル枠 */
 .post-image {
     height: 130px;
     background: var(--border-color);
@@ -335,16 +348,19 @@ header {
     margin-bottom: 12px;
 }
 
+/* マイページ：投稿カードのタイトル */
 .post-title {
     font-weight: bold;
     font-size: 15px;
 }
 
+/* マイページ：投稿カードの概要テキスト */
 .post-description {
     font-size: 12px;
     color: #777;
 }
 
+/* マイページ：投稿に紐づくカテゴリ・技術タグバッジ */
 .tag {
     background: #f0f4f7;
     border-radius: 4px;
@@ -356,11 +372,13 @@ header {
 /* ==========================================================================
    タイムライン (Timeline)
 ========================================================================== */
+/* タイムライン：日誌1件分のカード枠 */
 .diary-card {
     padding: 20px;
     margin-bottom: 15px;
 }
 
+/* タイムライン：投稿者の丸型アバターアイコン */
 .avatar {
     width: 40px;
     height: 40px;
@@ -373,29 +391,34 @@ header {
     flex-shrink: 0;
 }
 
+/* タイムライン：日誌の投稿日時 */
 .post-date {
     font-size: 12px;
     color: #888;
 }
 
+/* タイムライン：日誌タイトル */
 .diary-title {
     font-size: 16px;
     font-weight: bold;
     margin-top: 12px;
 }
 
+/* タイムライン：日誌本文（改行を保持） */
 .diary-text {
     font-size: 14px;
     color: #666;
     white-space: pre-wrap;
 }
 
+/* タイムライン：いいね・コメント等の下部アクション領域 */
 .post-actions {
     border-top: 1px solid var(--subtle-border);
     padding-top: 12px;
     margin-top: 15px;
 }
 
+/* タイムライン：いいね・編集等のテキストボタン */
 .action-button {
     background: transparent;
     border: none;
@@ -411,6 +434,7 @@ header {
 /* ==========================================================================
    通知 (Notifications)
 ========================================================================== */
+/* 通知一覧：通知1件分の行リンク */
 .notification-item {
     display: flex;
     align-items: center;
@@ -430,10 +454,12 @@ header {
     background: #f7fbfe;
 }
 
+/* 通知一覧：未読状態の背景ハイライト */
 .notification-item.unread {
     background: #f2f9fe;
 }
 
+/* 通知一覧：通知種別を示す丸型アイコン */
 .notification-icon {
     width: 42px;
     height: 42px;
@@ -447,28 +473,35 @@ header {
     flex-shrink: 0;
 }
 
+/* 通知一覧：タイトル・本文をまとめるテキスト領域 */
 .notification-text {
     flex: 1;
     min-width: 0;
 }
 
+/* 通知一覧：通知タイトル */
 .notification-title {
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 4px;
 }
 
+コードは注意してご使用ください。
+
+/* 通知一覧：通知の要約メッセージ */
 .notification-message {
     font-size: 12px;
     color: #777;
     margin-bottom: 5px;
 }
 
+/* 通知一覧：通知受信日時 */
 .notification-date {
     font-size: 11px;
     color: #999;
 }
 
+/* 通知一覧：未読を示す青い丸印 */
 .unread-dot {
     width: 8px;
     height: 8px;
@@ -477,11 +510,13 @@ header {
     flex-shrink: 0;
 }
 
+/* 通知一覧：詳細画面への遷移を示す右矢印 */
 .arrow {
     color: #999;
     font-size: 20px;
 }
 
+/* 通知詳細：関連投稿のプレビュー枠 */
 .post-preview {
     background: var(--border-color);
     min-height: 220px;
@@ -494,13 +529,36 @@ header {
 }
 
 /* ==========================================================================
-   プロフィール編集 (Profile Edit) / 日誌編集 (Diary Edit)
-========================================================================== */
+プロフィール編集 (Profile Edit) / 日誌編集 (Diary Edit)
+========================================================================== /
+/ プロフィール編集：画面全体のレイアウトラッパー */
+.profile-edit-wrapper {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* プロフィール編集：サイドバーを除いたメインコンテンツ領域 */
+.profile-edit-wrapper>.main-content {
+    display: block;
+    width: calc(100% - 240px);
+    margin-left: 240px;
+    flex: none;
+    min-width: 0;
+}
+
+/* プロフィール編集：メインコンテンツ内のカード幅調整 */
+.profile-edit-wrapper>.main-content>.content-card {
+    width: 100%;
+    max-width: none;
+}
+
+/* プロフィール編集：プロフィール画像と変更ボタンを囲む中央寄せエリア */
 .profile-image-area {
     text-align: center;
     margin-bottom: 30px;
 }
 
+/* プロフィール編集：丸型アバター画像の表示枠 */
 .profile-image {
     width: 110px;
     height: 110px;
@@ -521,6 +579,7 @@ header {
     object-fit: cover;
 }
 
+/* プロフィール編集：画像ファイル選択用の枠線ボタン */
 .image-button {
     display: inline-block;
     padding: 7px 16px;
@@ -537,6 +596,7 @@ header {
     background: #edf7fd;
 }
 
+/* プロフィール編集・日誌編集：フォーム送信（保存）ボタン */
 .save-button {
     background-color: var(--main-blue);
     color: #fff;
@@ -553,6 +613,7 @@ header {
     color: #fff;
 }
 
+/* プロフィール編集・日誌編集：マイページ等へ戻る下部テキストリンク */
 .sub-link {
     display: inline-block;
     margin-top: 20px;
@@ -566,7 +627,7 @@ header {
 }
 
 /* ==========================================================================
-   画面固有のスマホレスポンシブ
+画面固有のスマホレスポンシブ
 ========================================================================== */
 @media (max-width: 768px) {
     .research-grid {
@@ -574,16 +635,18 @@ header {
         gap: 15px;
     }
 
+    /* フォーム下部の保存・キャンセルボタン配置エリア */
     .button-area {
         display: flex;
         flex-direction: column-reverse;
         gap: 10px;
     }
 
-    .button-area .btn,
+    .button-area .action-btn,
     .save-button {
         width: 100%;
     }
+
 
     .notification-item {
         padding: 14px 12px;
@@ -599,14 +662,16 @@ header {
 }
 
 /* ==========================================================================
-   卒研詳細 (Research Detail)
-========================================================================== */
+卒研詳細 (Research Detail)
+========================================================================== /
+/ 卒研詳細：各項目（メンバー・概要など）の小見出し */
 .section-label {
     font-size: 14px;
     font-weight: bold;
     margin-bottom: 10px;
 }
 
+/* 卒研詳細：参加メンバーバッジを横並びにするコンテナ */
 .member-list {
     display: flex;
     flex-wrap: wrap;
@@ -614,6 +679,7 @@ header {
     margin-bottom: 25px;
 }
 
+/* 卒研詳細：参加メンバー1人分のバッジ */
 .member {
     background: var(--background);
     border: 1px solid var(--border-color);
@@ -622,6 +688,7 @@ header {
     font-size: 13px;
 }
 
+/* 卒研詳細：研究内容・概要のプレビュー表示枠 */
 .research-description {
     min-height: 180px;
     background: var(--border-color);
@@ -658,18 +725,21 @@ header {
 }
 
 /* ==========================================================================
-   卒研編集画面 (Research Edit)
-========================================================================== */
+卒研編集画面 (Research Edit)
+========================================================================== /
+/ 卒研編集：メインフォームカードの最大幅設定 */
 .research-edit-wrapper .content-card {
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
 }
 
+/* 卒研編集：フォーム内の各入力ブロック間の余白 */
 .research-edit-wrapper .form-section {
     margin-bottom: 25px;
 }
 
+/* 卒研編集：必須項目の赤字バッジ */
 .research-edit-wrapper .required {
     display: inline-block;
     color: #dc3545;
@@ -677,16 +747,19 @@ header {
     margin-left: 6px;
 }
 
+/* 卒研編集：メンバー入力欄の下余白 */
 .research-edit-wrapper .member-input {
     margin-bottom: 10px;
 }
 
+/* 卒研編集：メンバー入力に関する注釈文 */
 .research-edit-wrapper .member-note {
     color: #888;
     font-size: 12px;
     margin-top: 8px;
 }
 
+/* 卒研編集：サムネイル画像のドラッグ＆ドロップ／プレビュー枠 */
 .research-edit-wrapper .image-preview {
     width: 100%;
     min-height: 180px;
@@ -704,10 +777,12 @@ header {
     text-align: center;
 }
 
+/* 卒研編集：画像プレビュー枠内のアイコン */
 .research-edit-wrapper .image-preview-icon {
     font-size: 38px;
 }
 
+/* 卒研編集：選択済みプレビュー画像のサイズ制限 */
 .research-edit-wrapper .preview-image {
     max-width: 100%;
     max-height: 250px;
@@ -715,12 +790,14 @@ header {
     border-radius: 8px;
 }
 
+/* 卒研編集：画像アップロードに関する注釈文 */
 .research-edit-wrapper .image-note {
     color: #888;
     font-size: 12px;
     margin-top: 8px;
 }
 
+/* 卒研編集：研究詳細へ戻るリンク */
 .research-edit-wrapper .back-link {
     display: inline-block;
     color: var(--hover-blue);
@@ -729,7 +806,7 @@ header {
     margin-bottom: 25px;
 }
 
-/* スマートフォン */
+/* 卒研編集：スマートフォン */
 @media (max-width: 768px) {
     .research-edit-wrapper .content-card {
         padding: 20px 16px;
@@ -740,12 +817,8 @@ header {
         font-size: 13px;
     }
 
-    .research-edit-wrapper .form-label {
-        font-size: 13px;
-    }
-
-    .research-edit-wrapper .form-control,
-    .research-edit-wrapper .form-select {
+    .research-edit-wrapper .edit-form-label,
+    .research-edit-wrapper .edit-form-control {
         font-size: 13px;
     }
 
@@ -753,142 +826,22 @@ header {
         min-height: 150px;
     }
 
-    .research-edit-wrapper .content-card .d-flex.justify-content-end {
-        justify-content: flex-start !important;
-    }
-
-    .research-edit-wrapper .content-card .d-flex.justify-content-end .btn {
+    .research-edit-wrapper .edit-submit-btn {
         font-size: 13px;
-    }
-}
-
-/* ==========================================================================
-   認証系画面 (Login / Register)
-========================================================================== */
-.auth-page-wrapper {
-    width: 100%;
-    min-height: 100vh;
-    background: var(--background);
-}
-
-.auth-header {
-    background: #fff !important;
-    padding: 20px 40px !important;
-    border-bottom: 1px solid var(--border-color) !important;
-    display: block !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-}
-
-.auth-header .logo {
-    font-size: 25px !important;
-    font-weight: bold !important;
-    color: var(--main-blue) !important;
-    text-decoration: none !important;
-}
-
-.login-area,
-.register-area {
-    min-height: calc(100vh - 70px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-}
-
-/* 認証共通カード */
-.certification-card {
-    width: 100%;
-    border: 1px solid var(--subtle-border);
-    border-radius: 15px;
-    background: #fff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-}
-
-/* ログインカードサイズ */
-.login-size {
-    max-width: 460px;
-}
-
-/* 登録カードサイズ */
-.register-size {
-    max-width: 460px;
-    margin: 0 auto;
-}
-
-.login-title,
-.register-title {
-    font-size: 26px;
-    font-weight: bold;
-}
-
-.description {
-    color: #777;
-    font-size: 14px;
-}
-
-.register-link,
-.login-link {
-    color: var(--hover-blue);
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.register-link:hover,
-.login-link:hover {
-    text-decoration: underline;
-}
-
-.form-check-input:checked {
-    background-color: var(--main-blue);
-    border-color: var(--main-blue);
-}
-
-/* ログイン・新規登録ボタン共通 */
-.auth-submit-btn {
-    width: 100%;
-    background-color: var(--main-blue);
-    border-color: var(--main-blue);
-    border-radius: 8px;
-    padding: 12px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.auth-submit-btn:hover {
-    background-color: var(--hover-blue);
-    border-color: var(--hover-blue);
-}
-
-@media (max-width: 480px) {
-    .auth-header {
-        padding: 18px 20px;
-    }
-
-    .login-area,
-    .register-area {
-        padding: 25px 15px;
-    }
-
-    .certification-card .card-body {
-        padding: 30px 24px !important;
-    }
-
-    .login-title,
-    .register-title {
-        font-size: 23px;
     }
 }
 
 /* ==========================================================================
    カンプ登録 (Kanpu Register)
 ========================================================================== */
+/* カンプ登録：各セクションの見出し */
 .section-title {
     font-size: 18px;
     font-weight: bold;
     margin-bottom: 18px;
 }
 
+/* カンプ登録：ファイルアップロードの点線枠エリア */
 .upload-area {
     background: #f7f9fb;
     border: 1px dashed #cbd5e1;
@@ -897,12 +850,14 @@ header {
     text-align: center;
 }
 
+/* カンプ登録：アップロード枠内のアイコン */
 .upload-icon {
     font-size: 32px;
     margin-bottom: 8px;
 }
 
-.upload-area .form-control {
+/* カンプ登録：アップロード枠内のファイル選択入力欄 */
+.upload-file-input {
     max-width: 100%;
 }
 
@@ -916,14 +871,15 @@ header {
         padding: 18px 14px;
     }
 
-    .upload-area .form-control {
+    .upload-file-input {
         font-size: 13px;
     }
 }
 
 /* ==========================================================================
-   日誌投稿モーダル
-========================================================================== */
+日誌投稿モーダル
+========================================================================== /
+/ 日誌投稿モーダル：画面全体を覆う半透明の背景オーバーレイ */
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -938,6 +894,7 @@ header {
     padding: 20px;
 }
 
+/* 日誌投稿モーダル：モーダル本体カード */
 .modal-content-card {
     background: #fff;
     border-radius: 15px;
@@ -952,7 +909,7 @@ header {
     flex-direction: column;
 }
 
-/* フォーム内（スクロールエリア）の余白調整 */
+/* 日誌投稿モーダル：フォーム内（スクロールエリア）の余白調整 */
 .modal-content-card form {
     overflow-y: auto;
     padding-right: 8px;
@@ -971,8 +928,9 @@ header {
 }
 
 /* ==========================================================================
-   管理者機能 (Admin Pages)
-========================================================================== */
+管理者機能 (Admin Pages)
+========================================================================== /
+/ 管理者画面（アカウント一覧）：アカウント1件分の行カード */
 .account-row {
     padding: 18px;
     border: 1px solid #e9edf1;
@@ -986,17 +944,20 @@ header {
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
 
+/* 管理者画面（アカウント一覧）：ユーザー氏名 */
 .account-name {
     font-size: 15px;
     font-weight: bold;
     margin-bottom: 5px;
 }
 
+/* 管理者画面（アカウント一覧）：学籍番号・ID表示 */
 .account-number {
     font-size: 12px;
     color: #777;
 }
 
+/* 管理者画面（詳細ページ）：項目名と値を横並びにする1行コンテナ */
 .detail-row {
     display: flex;
     gap: 20px;
@@ -1004,6 +965,7 @@ header {
     border-top: 1px solid var(--subtle-border);
 }
 
+/* 管理者画面（詳細ページ）：左側の項目ラベル */
 .detail-label {
     width: 140px;
     flex-shrink: 0;
@@ -1012,11 +974,13 @@ header {
     font-weight: bold;
 }
 
+/* 管理者画面（詳細ページ）：右側の登録値 */
 .detail-value {
     font-size: 14px;
     overflow-wrap: anywhere;
 }
 
+/* 管理者画面（研究詳細）：研究画像のプレビュー枠 */
 .image-preview {
     min-height: 180px;
     background: var(--border-color);
@@ -1028,6 +992,7 @@ header {
     margin-bottom: 16px;
 }
 
+/* 管理者画面（研究詳細）：参加メンバー表示用チップ */
 .member-chip {
     background: #f0f4f7;
     border: 1px solid var(--border-color);
@@ -1036,11 +1001,13 @@ header {
     font-size: 13px;
 }
 
+/* 管理者画面（一覧・詳細）：編集・削除ボタンを並べるコンテナ */
 .action-buttons {
     display: flex;
     gap: 7px;
 }
 
+/* 管理者画面：緑色の編集ボタン */
 .btn-edit {
     color: #fff;
     background: #35c96b;
@@ -1053,6 +1020,7 @@ header {
     border-color: #26ae57;
 }
 
+/* 管理者画面：赤色の削除ボタン */
 .btn-delete {
     color: #fff;
     background: #f15b64;
@@ -1063,25 +1031,6 @@ header {
     color: #fff;
     background: #d9434d;
     border-color: #d9434d;
-}
-
-/* プロフィール編集画面 */
-.profile-edit-wrapper {
-    width: 100%;
-    min-height: 100vh;
-}
-
-.profile-edit-wrapper>.main-content {
-    display: block;
-    width: calc(100% - 240px);
-    margin-left: 240px;
-    flex: none;
-    min-width: 0;
-}
-
-.profile-edit-wrapper>.main-content>.content-card {
-    width: 100%;
-    max-width: none;
 }
 
 @media (max-width: 768px) {
