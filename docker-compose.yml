@@ -9,8 +9,6 @@ services:
       POSTGRES_USER: jyobiken_admin
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
-      - postgres_password
-      - jyobiken_app_db_password
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/create-app-user.sh:/docker-entrypoint-initdb.d/10-create-app-user.sh:ro
