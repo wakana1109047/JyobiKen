@@ -74,9 +74,17 @@ export default function MyPage({ user }) {
             </section>
 
             {/* 卒業年次で出現 */}
-            {/* 卒業年次で出現 */}
-            <section className="mb-4">
-                <Initial user={user} />
+            <section className="content-card">
+                <Initial
+                    user={user}
+                    // 動作確認用
+                    // user={{
+                    //     ...user,
+                    //     department: user?.department || '情報システム科',
+                    //     schoolYear: user?.schoolYear || 2 // 卒業年次（2年）を指定
+                    // }}
+                    // invitations={1} //  1以上にすると「加入」ボタンが出現、0だと消えます
+                />
             </section>
 
             {/* 一覧カード */}

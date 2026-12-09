@@ -6,7 +6,7 @@ const grad_options = {
 }
 
 // バックエンド担当者へ：invitations（招待件数）フィールドの登録をお願いします
-export default function Initial({ user, invitations = [] }) {
+export default function Initial({ user, invitations = 0 }) {
     // 渡されている user データをブラウザのコンソールで確認
     console.log("Initialに渡されたuser:", user);
 
@@ -30,13 +30,13 @@ export default function Initial({ user, invitations = [] }) {
         return null
     }
 
-    // 招待が1件以上あるかどうかチェック
-    const hasInvitations = invitations && invitations.length > 0;
+    // 招待が1件以上あるかどうか数値でチェック
+    const hasInvitations = typeof invitations === 'number' && invitations > 0;
 
     return (
-        <div className="card p-3 mb-4">
+        <div className="card-body">
             <h5 className="card-title">卒業研究・グループ設定</h5>
-            <div className="d-flex gap-2 mt-2">
+            <div className="d-flex gap-2 mt-4">
                 <button className="btn btn-primary">作成</button>
                 {/* 招待された場合のみ表示 */}
                 {hasInvitations && (
