@@ -13,6 +13,7 @@ function getSavedData() {
     }
 }
 
+// yupでスキーマ作成
 export default function ResearchEdit() {
     const navigate = useNavigate();
     const savedData = getSavedData();
@@ -151,6 +152,7 @@ export default function ResearchEdit() {
                             <span className="required">必須</span>
                         </label>
 
+                        {/* placeholderを追加 */}
                         <input
                             type="text"
                             className="form-control"
@@ -167,6 +169,7 @@ export default function ResearchEdit() {
                             <span className="required">必須</span>
                         </label>
 
+                        {/* placeholderを追加 */}
                         <input
                             type="text"
                             className="form-control"
@@ -188,6 +191,7 @@ export default function ResearchEdit() {
                             value={year}
                             onChange={(e) => setYear(e.target.value)}
                         >
+                            {/* 関数で、自動生成できるように設定  ※初期値は今年からでOK */}
                             <option value="2026年度">2026年度</option>
                             <option value="2027年度">2027年度</option>
                             <option value="2028年度">2028年度</option>
@@ -220,6 +224,7 @@ export default function ResearchEdit() {
                             <span className="required">必須</span>
                         </label>
 
+                        {/* placeholderを追加 */}
                         <textarea
                             className="form-control"
                             rows="5"
