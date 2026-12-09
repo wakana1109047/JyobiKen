@@ -26,10 +26,6 @@ import PLDetail from './pages/leader/PLDetail';
 // 管理者（admin）
 import AdminResearchDetail from './pages/admin/admin-research-detail';
 
-<<<<<<< HEAD
-import './page.css';
-import './App.css';
-=======
 // CSSのインポート
 import './App.css';
 import './page.css';
@@ -41,7 +37,6 @@ function ProtectedRoute({ user, children }) {
     }
     return children;
 }
->>>>>>> origin/feature/react-screen-certification2
 
 function AppContent({ user, setUser }) {
     const location = useLocation();
