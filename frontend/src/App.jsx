@@ -196,7 +196,18 @@ export default function App() {
                         element={<NotificationDetail notifications={notifications} onMarkAsRead={markAsRead} />}
                     />
                     <Route path="/diary-edit" element={<DiaryEdit />} />
-                    <Route path="/profile-edit" element={<ProfileEdit />} />
+                    <Route
+                        path="/profile-edit"
+                        element={
+                            <ProfileEdit
+                                onProfileUpdated={(account) => setUser((previous) => ({
+                                    ...previous,
+                                    ...account,
+                                    role: account.role?.toLowerCase(),
+                                }))}
+                            />
+                        }
+                    />
                     <Route path="/research-detail" element={<ResearchDetail />} />
                     <Route path="/research-edit" element={<ResearchEdit />} />
                     <Route path="/kanpu-register" element={<KanpuRegister />} />

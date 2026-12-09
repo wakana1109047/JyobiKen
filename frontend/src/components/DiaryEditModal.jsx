@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'; import ReactDOM from 'react-dom';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../api';
 
-export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
+export default function DiaryEditModal({ isOpen, onClose, onCreated, from = '' }) {
     const [title, setTitle] = useState('');
     const [content, setContent] = useState('');
     const [groups, setGroups] = useState(null);
@@ -45,6 +45,7 @@ export default function DiaryEditModal({ isOpen, onClose, from = '' }) {
                     status: 'published',
                 }),
             });
+            await onCreated?.();
             setTitle('');
             setContent('');
             setGroupId('');

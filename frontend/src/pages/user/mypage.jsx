@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../components/DiaryEditModal";
+import { apiRequest } from '../../api';
 
 const INITIAL_BOOKMARKS = [
     {
@@ -22,12 +23,41 @@ const INITIAL_BOOKMARKS = [
 export default function MyPage({ user }) {
     const isAdmin = user?.role === 'admin';
 
-    const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
+    const [activeTab, setActiveTab] = useState(() => isAdmin ? 'bookmarks' : 'posts');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
+    const [posts, setPosts] = useState([]);
+    const [postsLoading, setPostsLoading] = useState(true);
+    const [postsError, setPostsError] = useState('');
+
+    const loadPosts = useCallback(async () => {
+        setPostsLoading(true);
+        setPostsError('');
+        try {
+            setPosts(await apiRequest('/api/posts/mine'));
+        } catch (error) {
+            setPostsError(error.message || '日誌を読み込めませんでした。');
+        } finally {
+            setPostsLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        setActiveTab(isAdmin ? 'bookmarks' : 'posts');
+        if (isAdmin) return undefined;
+        let active = true;
+        apiRequest('/api/posts/mine')
+            .then((items) => {
+                if (active) setPosts(items);
+            })
+            .catch((error) => {
+                if (active) setPostsError(error.message || '日誌を読み込めませんでした。');
+            })
+            .finally(() => {
+                if (active) setPostsLoading(false);
+            });
+        return () => {
+            active = false;
+        };
     }, [isAdmin]);
 
     const handleRemoveBookmark = (id) => {
@@ -43,7 +73,15 @@ export default function MyPage({ user }) {
             {/* プロフィールカード */}
             <section className="content-card">
                 <div className="d-flex flex-wrap align-items-center gap-3">
-                    <div className="profile-icon">👤</div>
+                    <div className="profile-icon">
+                        {user?.profileImage ? (
+                            <img
+                                src={user.profileImage}
+                                alt=""
+                                className="w-100 h-100 rounded-circle object-fit-cover"
+                            />
+                        ) : '👤'}
+                    </div>
 
                     <div className="flex-grow-1">
                         <h2 className="profile-name mb-1">
@@ -59,11 +97,14 @@ export default function MyPage({ user }) {
                                 <>権限：管理者アカウント</>
                             ) : (
                                 <>
-                                    学籍番号：123456<br />
-                                    所属：2027年度
+                                    ユーザーID：{user?.username || '未設定'}<br />
+                                    メールアドレス：{user?.email || '未設定'}
                                 </>
                             )}
                         </p>
+                        {!isAdmin && user?.introduction && (
+                            <p className="profile-info mt-2 mb-0">{user.introduction}</p>
+                        )}
                     </div>
 
                     <Link to="/profile-edit" className="btn btn-outline-primary btn-sm profile-edit">
@@ -108,27 +149,35 @@ export default function MyPage({ user }) {
 
                 {/* ================= 投稿一覧（一般ユーザーのみ） ================= */}
                 {!isAdmin && activeTab === 'posts' && (
-                    <div className="row g-3">
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">卒業研究の活動記録</p>
-                                <span className="tag">アプリ</span>
-                                <span className="tag">活動記録</span>
-                            </article>
+                    postsLoading ? (
+                        <p className="text-secondary text-center py-4 mb-0" role="status">日誌を読み込み中...</p>
+                    ) : postsError ? (
+                        <p className="alert alert-danger mb-0" role="alert">{postsError}</p>
+                    ) : posts.length > 0 ? (
+                        <div className="row g-3">
+                            {posts.map((post) => (
+                                <div className="col-12 col-sm-6" key={post.id}>
+                                    <article className="border rounded-3 p-3 h-100">
+                                        <div className="text-secondary small mb-1">{post.projectName}</div>
+                                        <h3 className="post-title">{post.title || '無題の日誌'}</h3>
+                                        <p className="post-description mb-2">{post.content}</p>
+                                        <div className="d-flex justify-content-between align-items-center gap-2">
+                                            <span className={`badge ${post.status === 'published' ? 'text-bg-primary' : 'text-bg-secondary'}`}>
+                                                {post.status === 'published' ? '公開中' : '下書き'}
+                                            </span>
+                                            <time className="small text-secondary" dateTime={post.createdAt}>
+                                                {new Date(post.createdAt).toLocaleDateString('ja-JP')}
+                                            </time>
+                                        </div>
+                                    </article>
+                                </div>
+                            ))}
                         </div>
-
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">制作の進捗を記録</p>
-                                <span className="tag">制作</span>
-                                <span className="tag">日誌</span>
-                            </article>
-                        </div>
-                    </div>
+                    ) : (
+                        <p className="text-secondary text-center py-4 mb-0">
+                            投稿した日誌はありません。
+                        </p>
+                    )
                 )}
 
                 {/* ================= ブックマーク一覧（卒業研究一覧から移植したカードデザイン） ================= */}
@@ -179,6 +228,7 @@ export default function MyPage({ user }) {
                 <DiaryEditModal
                     isOpen={isModalOpen}
                     onClose={() => setIsModalOpen(false)}
+                    onCreated={loadPosts}
                     from="mypage"
                 />
             )}

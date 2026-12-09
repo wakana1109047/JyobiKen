@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
@@ -74,6 +75,9 @@ class ProjectApiTests {
         for (Long id : groupIds) {
             jdbcTemplate.update(
                     "DELETE FROM project_tags WHERE project_id IN (SELECT id FROM projects WHERE group_id = ?)",
+                    id);
+            jdbcTemplate.update(
+                    "DELETE FROM posts WHERE project_id IN (SELECT id FROM projects WHERE group_id = ?)",
                     id);
             jdbcTemplate.update("DELETE FROM projects WHERE group_id = ?", id);
             jdbcTemplate.update("DELETE FROM group_members WHERE group_id = ?", id);
@@ -211,6 +215,68 @@ class ProjectApiTests {
                         .param("includeHidden", "true"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items", hasSize(1)));
+    }
+
+    @Test
+    void updatesCurrentUsersProfileAndReturnsItOnReload() throws Exception {
+        String updatedEmail = "updated-" + suffix + "@example.test";
+        String username = "owner_" + suffix.replace("-", "").substring(0, 20);
+
+        var updateResult = mockMvc.perform(put("/api/me")
+                        .with(user(ownerEmail).roles("STUDENT"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "更新後の名前",
+                                  "username": "%s",
+                                  "email": "%s",
+                                  "introduction": "自己紹介を更新しました",
+                                  "profileImage": "data:image/png;base64,aGVsbG8="
+                                }
+                                """.formatted(username, updatedEmail)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("更新後の名前"))
+                .andExpect(jsonPath("$.username").value(username))
+                .andExpect(jsonPath("$.email").value(updatedEmail))
+                .andExpect(jsonPath("$.introduction").value("自己紹介を更新しました"))
+                .andExpect(jsonPath("$.profileImage").value("data:image/png;base64,aGVsbG8="))
+                .andReturn();
+
+        MockHttpSession session = (MockHttpSession) updateResult.getRequest().getSession(false);
+        mockMvc.perform(get("/api/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.account.name").value("更新後の名前"))
+                .andExpect(jsonPath("$.account.username").value(username))
+                .andExpect(jsonPath("$.account.introduction").value("自己紹介を更新しました"))
+                .andExpect(jsonPath("$.account.profileImage").value("data:image/png;base64,aGVsbG8="));
+
+        mockMvc.perform(get("/api/me")
+                        .with(user(otherEmail).roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.account.name").value("Research User"))
+                .andExpect(jsonPath("$.account.username").doesNotExist());
+    }
+
+    @Test
+    void myPostsReturnsOnlyPostsAuthoredByTheCurrentUser() throws Exception {
+        jdbcTemplate.update(
+                "INSERT INTO projects (group_id, title, academic_year) VALUES (?, ?, ?)",
+                groupId, "Diary test project", 2028);
+        Long projectId = jdbcTemplate.queryForObject(
+                "SELECT id FROM projects WHERE group_id = ?", Long.class, groupId);
+        jdbcTemplate.update(
+                "INSERT INTO posts (project_id, created_by_user_id, title, content, status) "
+                        + "VALUES (?, ?, ?, ?, 'published'), (?, ?, ?, ?, 'published')",
+                projectId, ownerId, "My diary", "My diary content",
+                projectId, otherId, "Other diary", "Other diary content");
+
+        mockMvc.perform(get("/api/posts/mine")
+                        .with(user(ownerEmail).roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].title").value("My diary"))
+                .andExpect(jsonPath("$[0].authorId").value(ownerId));
     }
 
     private Long createProject(

@@ -6,6 +6,7 @@ import com.example.jyobiken.user.dto.UserCreateRequest;
 import com.example.jyobiken.user.dto.UserAccessUpdateRequest;
 import com.example.jyobiken.user.dto.UserResponse;
 import com.example.jyobiken.user.dto.UserUpdateRequest;
+import com.example.jyobiken.user.dto.ProfileUpdateRequest;
 
 public interface UserService {
     List<UserResponse> getAllUsers();
@@ -15,6 +16,8 @@ public interface UserService {
     UserResponse createUser(UserCreateRequest request, String actorEmail);
 
     UserResponse updateUser(Long id, UserUpdateRequest request);
+
+    UserResponse updateCurrentUserProfile(String currentEmail, ProfileUpdateRequest request);
 
     UserResponse updateAccess(Long id, UserAccessUpdateRequest request, String actorEmail);
 }

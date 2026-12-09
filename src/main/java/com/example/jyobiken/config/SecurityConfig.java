@@ -17,6 +17,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import com.example.jyobiken.user.entity.AccountStatus;
 import org.springframework.http.HttpMethod;
@@ -26,8 +28,13 @@ import org.springframework.http.HttpMethod;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository userRepository) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            UserRepository userRepository,
+            SecurityContextRepository securityContextRepository) throws Exception {
         return http
+                .securityContext(securityContext -> securityContext
+                        .securityContextRepository(securityContextRepository))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/api/users", "/api/users/**", "/api/admin", "/api/admin/**",
                                 "/admin/**", "/admin-*.html").hasRole("ADMIN")
@@ -68,6 +75,11 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID"))
                 .addFilterBefore(new AccountSessionValidationFilter(userRepository), AuthorizationFilter.class)
                 .build();
+    }
+
+    @Bean
+    SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
     }
 
     @Bean

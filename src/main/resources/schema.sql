@@ -14,6 +14,9 @@ CREATE TABLE IF NOT EXISTS users(
     school_year           INTEGER,
     graduation_year      INTEGER,
     expires_at           DATE,
+    username             VARCHAR(30),
+    introduction         TEXT,
+    profile_image        TEXT,
     role                 VARCHAR(20) NOT NULL DEFAULT 'student',
     department           VARCHAR(50),
     status               VARCHAR(50) NOT NULL DEFAULT 'active',
@@ -21,6 +24,10 @@ CREATE TABLE IF NOT EXISTS users(
 
     FOREIGN KEY (role) REFERENCES roles(code)
     );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(30);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS introduction TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_image TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(username);
 
 CREATE TABLE IF NOT EXISTS production_enrollments(
                                                      user_id              BIGINT NOT NULL,
@@ -85,6 +92,7 @@ CREATE TABLE IF NOT EXISTS posts(
                                     id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
                                     project_id           BIGINT NOT NULL,
                                     created_by_user_id   BIGINT NOT NULL,
+                                    title                VARCHAR(255) NOT NULL DEFAULT '',
                                     content              TEXT NOT NULL,
                                     status               VARCHAR(20) NOT NULL DEFAULT 'draft',
     version              INTEGER NOT NULL DEFAULT 0,
@@ -95,6 +103,7 @@ CREATE TABLE IF NOT EXISTS posts(
     FOREIGN KEY (project_id) REFERENCES projects(id),
     FOREIGN KEY (created_by_user_id) REFERENCES users(id)
     );
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS title VARCHAR(255) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS comments(
                                        id                     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

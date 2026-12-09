@@ -13,6 +13,7 @@ import com.example.jyobiken.user.dto.UserAccessUpdateRequest;
 import com.example.jyobiken.user.dto.UserCreateRequest;
 import com.example.jyobiken.user.dto.UserResponse;
 import com.example.jyobiken.user.dto.UserUpdateRequest;
+import com.example.jyobiken.user.dto.ProfileUpdateRequest;
 import com.example.jyobiken.user.exception.BusinessRuleException;
 import com.example.jyobiken.user.exception.DuplicateResourceException;
 import com.example.jyobiken.user.exception.ResourceNotFoundException;
@@ -96,6 +97,34 @@ public class UserServiceImpl implements UserService {
         }
 
         userMapper.updateEntity(user, request);
+        userRepository.update(user);
+        return userMapper.toResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public UserResponse updateCurrentUserProfile(String currentEmail, ProfileUpdateRequest request) {
+        User user = userRepository.findByEmail(normalizeEmail(currentEmail))
+                .orElseThrow(() -> new ResourceNotFoundException("Current user account not found."));
+        String email = normalizeEmail(request.email());
+        if (!user.getEmail().equals(email) && userRepository.findByEmail(email).isPresent()) {
+            throw new DuplicateResourceException("メールアドレスが既に登録されています：" + email);
+        }
+
+        String username = request.username().trim().toLowerCase(Locale.ROOT);
+        userRepository.findByUsername(username)
+                .filter(existing -> !existing.getId().equals(user.getId()))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("ユーザーIDが既に使用されています：" + username);
+                });
+
+        user.setName(request.name().trim());
+        user.setEmail(email);
+        user.setUsername(username);
+        user.setIntroduction(request.introduction() == null ? "" : request.introduction().trim());
+        user.setProfileImage(request.profileImage() == null || request.profileImage().isBlank()
+                ? null
+                : request.profileImage());
         userRepository.update(user);
         return userMapper.toResponse(user);
     }

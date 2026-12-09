@@ -18,6 +18,9 @@ public class User {
     private Long id;
     private String name;
     private String email;
+    private String username;
+    private String introduction;
+    private String profileImage;
     private String passwordHash;
     private LocalDateTime createdAt;
     private AccountStatus accountStatus;
