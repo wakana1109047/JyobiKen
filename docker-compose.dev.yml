@@ -1,4 +1,4 @@
-name: jyobiken-dev
+name: jyobiken-2
 
 services:
   db:
