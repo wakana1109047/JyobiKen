@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../../components/DiaryEditModal.jsx";
+import Initial from "./study/initial/initial.jsx";
 
 const INITIAL_BOOKMARKS = [
     {
@@ -70,6 +71,12 @@ export default function MyPage({ user }) {
                         プロフィール編集
                     </Link>
                 </div>
+            </section>
+
+            {/* 卒業年次で出現 */}
+            {/* 卒業年次で出現 */}
+            <section className="mb-4">
+                <Initial user={user} />
             </section>
 
             {/* 一覧カード */}
