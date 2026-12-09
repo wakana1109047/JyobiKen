@@ -73,8 +73,7 @@ export default function Home() {
     <main className="main-content flex-grow-1 page-content">
       <header className="top-header">
         <h1 className="page-title">卒業研究一覧</h1>
-
-      </header>
+      </div>
 
       <section className="search-card">
         <form onSubmit={(e) => e.preventDefault()}>

@@ -3,7 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { apiRequest } from '../../api';
 
 export default function Timeline() {
-    const [diaries /* , setDiaries */] = useState(initialDiaries);
+    const [diaries, setDiaries] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     const [searchQuery, setSearchQuery] = useState('');
     const [activeKeyword, setActiveKeyword] = useState('');
