@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { apiRequest } from '../../api';
+import { apiRequest } from '../../../api.js';
 
 export default function DiaryEdit() {
   const navigate = useNavigate();

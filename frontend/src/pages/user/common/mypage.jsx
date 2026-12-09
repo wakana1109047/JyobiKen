@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import DiaryEditModal from "../../components/DiaryEditModal";
+import DiaryEditModal from "../../../components/DiaryEditModal.jsx";
 
 const INITIAL_BOOKMARKS = [
     {

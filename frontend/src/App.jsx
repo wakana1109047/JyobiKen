@@ -9,13 +9,13 @@ import Login from './pages/certification/Login';
 import Register from './pages/certification/Register';
 
 // 一般ユーザー・共通（user）
-import ResearchList from './pages/user/research-list';
-import ResearchDetail from './pages/user/research-detail';
-import ResearchEdit from './pages/user/research-edit';
-import MyPage from './pages/user/mypage';
-import ProfileEdit from './pages/user/profile-edit';
-import Timeline from './pages/user/timeline';
-import Notifications from './pages/user/notifications';
+import ResearchList from './pages/user/common/research-list.jsx';
+import ResearchDetail from './pages/user/common/research-detail.jsx';
+import ResearchEdit from './pages/user/common/research-edit.jsx';
+import MyPage from './pages/user/common/mypage.jsx';
+import ProfileEdit from './pages/user/common/profile-edit.jsx';
+import Timeline from './pages/user/common/timeline.jsx';
+import Notifications from './pages/user/common/notifications.jsx';
 
 // リーダー・グループ管理（leader）
 import PLHome from './pages/leader/PLHome';
