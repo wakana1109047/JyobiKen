@@ -18,10 +18,10 @@ import Timeline from './pages/user/common/timeline.jsx';
 import Notifications from './pages/user/common/notifications.jsx';
 
 // リーダー・グループ管理（leader）
-import PLHome from './pages/leader/PLHome';
-import PLCreate from './pages/leader/PLCreate';
-import PLListOfInvitations from './pages/leader/PLListOfInvitations';
-import PLDetail from './pages/leader/PLDetail';
+import PLHome from './pages/user/common/study/initial/leader/PLHome';
+import PLCreate from './pages/user/common/study/initial/leader/PLCreate';
+import PLListOfInvitations from './pages/user/common/study/initial/leader/PLListOfInvitations';
+import PLDetail from './pages/user/common/study/initial/member/PLDetail.jsx';
 
 // 管理者（admin）
 import AdminResearchDetail from './pages/admin/admin-research-detail';
