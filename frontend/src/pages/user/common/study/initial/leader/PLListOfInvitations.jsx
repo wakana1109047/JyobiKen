@@ -20,6 +20,7 @@ const INITIAL_INVITATIONS = [
     },
 ];
 
+// メンバー招待通知  ※通知画面に併合
 export default function PLListOfInvitations() {
     const navigate = useNavigate();
     const [invitations, setInvitations] = useState(INITIAL_INVITATIONS);
