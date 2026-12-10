@@ -2,7 +2,28 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../../components/DiaryEditModal.jsx";
 import Initial from "./study/initial/initial.jsx";
+// 各カードをコンポーネント化
+import BookmarkList from "../../../components/BookmarkList.jsx";
+import PostList from "../../../components/PostList.jsx";
 
+// 初期値入れ (登校一覧)
+const INITIAL_POSTS = [
+    {
+        id: 1,
+        groupName: 'グループ名',
+        description: '卒業研究の活動記録',
+        tags: ['アプリ', '活動記録'],
+    },
+    {
+        id: 2,
+        groupName: 'グループ名',
+        description: '制作の進捗を記録',
+        tags: ['制作', '日誌'],
+    },
+]
+
+
+// 初期値入れ (ブックマーク)
 const INITIAL_BOOKMARKS = [
     {
         id: 1,
@@ -18,7 +39,7 @@ const INITIAL_BOOKMARKS = [
         members: 4,
         category: '生活・便利ツール',
     },
-];
+]
 
 export default function MyPage({ user }) {
     const isAdmin = user?.role === 'admin';
@@ -27,7 +48,9 @@ export default function MyPage({ user }) {
     const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
 
     const [isModalOpen, setIsModalOpen] = useState(false);
+    // 初期値を各カードにセット  ※バックと通信をする為必須。
     const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
+    const [posts, setPosts] = useState(INITIAL_POSTS);
 
     const handleRemoveBookmark = (id) => {
         setBookmarks((prev) => prev.filter((item) => item.id !== id));
@@ -120,69 +143,17 @@ export default function MyPage({ user }) {
 
                 {/* ================= 投稿一覧（一般ユーザーのみ） ================= */}
                 {!isAdmin && activeTab === 'posts' && (
-                    <div className="row g-3">
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">卒業研究の活動記録</p>
-                                <span className="tag">アプリ</span>
-                                <span className="tag">活動記録</span>
-                            </article>
-                        </div>
-
-                        <div className="col-12 col-sm-6">
-                            <article className="border rounded-3 p-3 h-100">
-                                <div className="post-image">写真</div>
-                                <h3 className="post-title">グループ名</h3>
-                                <p className="post-description mb-2">制作の進捗を記録</p>
-                                <span className="tag">制作</span>
-                                <span className="tag">日誌</span>
-                            </article>
-                        </div>
-                    </div>
+                    <PostList posts={posts} />
                 )}
 
-                {/* ================= ブックマーク一覧（卒業研究一覧から移植したカードデザイン） ================= */}
+                {/* ================= ブックマーク一覧 ================= */}
                 {activeTab === 'bookmarks' && (
-                    bookmarks.length > 0 ? (
-                        <div className="research-grid">
-                            {bookmarks.map((item) => (
-                                <article key={item.id} className="research-card">
-                                    <div className="research-image">写真</div>
-                                    <div className="research-body">
-                                        <div className="group-name">{item.group}</div>
-                                        <h3 className="research-title">{item.title}</h3>
-                                        <div className="research-info">
-                                            <span>メンバー {item.members}人</span>
-                                        </div>
-                                        <div className="card-actions">
-                                            <span className="badge text-bg-light">{item.category}</span>
-                                            <div className="d-flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-secondary btn-sm"
-                                                    onClick={() => handleRemoveBookmark(item.id)}
-                                                >
-                                                    解除
-                                                </button>
-                                                <Link
-                                                    to={isAdmin ? '/admin-research-detail?from=mypage' : '/research-detail?from=mypage'}
-                                                    className="btn btn-primary btn-sm"
-                                                >
-                                                    詳細
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </article>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="text-secondary text-center py-4 mb-0">
-                            ブックマークした卒業研究はありません。
-                        </p>
-                    )
+                    // コンポーネント化
+                    <BookmarkList
+                        bookmarks={bookmarks}
+                        onRemove={handleRemoveBookmark}
+                        isAdmin={isAdmin}
+                    />
                 )}
             </section>
 
