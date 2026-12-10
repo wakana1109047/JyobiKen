@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-export default function Notifications({ notifications, onReadAll }) {
+// notifications = [] を追加  ※通知がなくても表示
+export default function Notifications({ notifications = [], onReadAll }) {
     const [filter, setFilter] = useState('all');
 
-    const filteredNotifications = notifications.filter((item) => {
-        if (filter === 'unread') return !item.isRead;
-        return true;
-    });
+    const filteredNotifications = (notifications || []).filter((item) => {
+        // フィルターをかけて、通知が無ければ
+        if (filter === 'unread')
+            return !item.isRead
+        // 通知があった時は、通知を表示
+        return true
+    })
 
     return (
         <main className="main-content flex-grow-1 page-content">
