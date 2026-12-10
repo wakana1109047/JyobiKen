@@ -29,6 +29,7 @@ const ALL_USERS = [
     { id: 5, name: '渡辺 翔太', studentId: '2027005', department: '高度情報工学科' },
 ];
 
+// 研究生初期画面
 export default function GroupManage() {
     // 'top' | 'invitations' | 'create'
     const [view, setView] = useState('top');
