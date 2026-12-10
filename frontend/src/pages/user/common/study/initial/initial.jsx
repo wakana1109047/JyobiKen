@@ -1,3 +1,5 @@
+import {Link} from "react-router-dom";
+
 // 学科ごとの卒業年次を定義
 const grad_options = {
     '高度情報工学科': '4',
@@ -6,6 +8,7 @@ const grad_options = {
 }
 
 // バックエンド担当者へ：invitations（招待件数）フィールドの登録をお願いします
+// 研究生：初期コンポーネント
 export default function Initial({ user, invitations = 0 }) {
     // 渡されている user データをブラウザのコンソールで確認
     console.log("Initialに渡されたuser:", user);
@@ -37,11 +40,15 @@ export default function Initial({ user, invitations = 0 }) {
         <div className="card-body">
             <h5 className="card-title">卒業研究・グループ設定</h5>
             <div className="d-flex gap-2 mt-4">
-                <button className="btn btn-primary">作成</button>
+                <Link to="/pl-create">
+                    <button className="btn btn-primary">作成</button>
+                </Link>
                 {/* 招待された場合のみ表示 */}
-                {hasInvitations && (
-                    <button className="btn btn-outline-success">加入</button>
-                )}
+                <Link to="/pl-detail">
+                    {hasInvitations && (
+                        <button className="btn btn-outline-success">加入</button>
+                    )}
+                </Link>
             </div>
         </div>
     )
