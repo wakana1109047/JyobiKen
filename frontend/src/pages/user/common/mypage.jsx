@@ -72,7 +72,6 @@ export default function MyPage({ user }) {
             </section>
 
             {/* 卒業年次で出現 */}
-            <section className="content-card">
                 <Initial
                     // ！動作確認用のコードをコメントアウトする
                     // user={user}
@@ -84,7 +83,6 @@ export default function MyPage({ user }) {
                     }}
                     invitations={1} //  1以上にすると「加入」ボタンが出現、0だと消えます
                 />
-            </section>
 
             {/* 一覧カード */}
             <section className="content-card">

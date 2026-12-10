@@ -37,19 +37,21 @@ export default function Initial({ user, invitations = 0 }) {
     const hasInvitations = typeof invitations === 'number' && invitations > 0;
 
     return (
-        <div className="card-body">
-            <h5 className="card-title">卒業研究・グループ設定</h5>
-            <div className="d-flex gap-2 mt-4">
-                <Link to="/pl-create">
-                    <button className="btn btn-primary">作成</button>
-                </Link>
-                {/* 招待された場合のみ表示 */}
-                <Link to="/pl-detail">
-                    {hasInvitations && (
-                        <button className="btn btn-outline-success">加入</button>
-                    )}
-                </Link>
+        <section className="content-card">
+            <div className="card-body">
+                <h5 className="card-title">卒業研究・グループ設定</h5>
+                <div className="d-flex gap-2 mt-4">
+                    <Link to="/pl-create">
+                        <button className="btn btn-primary">作成</button>
+                    </Link>
+                    {/* 招待された場合のみ表示 */}
+                    <Link to="/pl-detail">
+                        {hasInvitations && (
+                            <button className="btn btn-outline-success">加入</button>
+                        )}
+                    </Link>
+                </div>
             </div>
-        </div>
+        </section>
     )
 }
