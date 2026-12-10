@@ -137,10 +137,10 @@ export default function ResearchEdit() {
                 {/* 卒研詳細に戻る */}
                 <button
                     type="button"
-                    onClick={() => navigate('/research-detail')}
+                    onClick={() => navigate('/mypage')}
                     className="back-link border-0 bg-transparent p-0 mb-3"
                 >
-                    ← 卒研詳細に戻る
+                    ← マイページに戻る
                 </button>
 
                 <form onSubmit={handleSubmit}>
