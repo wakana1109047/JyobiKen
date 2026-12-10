@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../../components/DiaryEditModal.jsx";
 import Initial from "./study/initial/initial.jsx";
@@ -23,13 +23,11 @@ const INITIAL_BOOKMARKS = [
 export default function MyPage({ user }) {
     const isAdmin = user?.role === 'admin';
 
+    // このコードのみで、管理者に切り替えられる
     const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
-
-    useEffect(() => {
-        setActiveTab(isAdmin ? 'bookmarks' : 'posts');
-    }, [isAdmin]);
 
     const handleRemoveBookmark = (id) => {
         setBookmarks((prev) => prev.filter((item) => item.id !== id));
@@ -76,14 +74,15 @@ export default function MyPage({ user }) {
             {/* 卒業年次で出現 */}
             <section className="content-card">
                 <Initial
-                    user={user}
+                    // ！動作確認用のコードをコメントアウトする
+                    // user={user}
                     // 動作確認用
-                    // user={{
-                    //     ...user,
-                    //     department: user?.department || '情報システム科',
-                    //     schoolYear: user?.schoolYear || 2 // 卒業年次（2年）を指定
-                    // }}
-                    // invitations={1} //  1以上にすると「加入」ボタンが出現、0だと消えます
+                    user={{
+                        ...user,
+                        department: user?.department || '情報システム科',
+                        schoolYear: user?.schoolYear || 2 // 卒業年次（2年）を指定
+                    }}
+                    invitations={1} //  1以上にすると「加入」ボタンが出現、0だと消えます
                 />
             </section>
 
