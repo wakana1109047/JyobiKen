@@ -1,35 +1,70 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-
-function getSavedData() {
-    try {
-        return JSON.parse(sessionStorage.getItem('researchData') || 'null');
-    } catch (error) {
-        return null;
-    }
-}
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { apiRequest } from '../../api';
 
 export default function ResearchEdit() {
     const navigate = useNavigate();
-    const savedData = getSavedData();
+    const [searchParams] = useSearchParams();
+    const projectId = searchParams.get('id');
+    const from = searchParams.get('from');
 
-    const [title, setTitle] = useState(savedData?.title || 'タイトル');
-    const [group, setGroup] = useState(savedData?.group || 'グループA');
-    const [year, setYear] = useState(savedData?.year || '2027年度');
-    const [category, setCategory] = useState(savedData?.category || 'system');
-    const [overview, setOverview] = useState(
-        savedData?.overview ||
-        '卒業研究の内容をここに表示します。研究の目的や、どのような課題を解決するために制作したのかなどを記載します。'
-    );
-    const [members, setMembers] = useState(savedData?.members || ['山田花子', '山田花子', '山田花子', '山田花子', '山田花子']);
-    const [researchContent, setResearchContent] = useState(savedData?.researchContent || '');
-    const [researchImage, setResearchImage] = useState(savedData?.researchImage || '');
+    const [title, setTitle] = useState('');
+    const [group, setGroup] = useState('');
+    const [year, setYear] = useState('');
+    const [category, setCategory] = useState('');
+    const [overview, setOverview] = useState('');
+    const [members, setMembers] = useState([]);
+    const [researchContent, setResearchContent] = useState('');
+    const [status, setStatus] = useState('');
+    const [visibility, setVisibility] = useState('');
+    const [tags, setTags] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [researchImage, setResearchImage] = useState('');
 
-    const handleMemberChange = (index, value) => {
-        const newMembers = [...members];
-        newMembers[index] = value;
-        setMembers(newMembers);
-    };
+    const detailPath = projectId
+        ? `/research-detail?id=${encodeURIComponent(projectId)}${from ? `&from=${encodeURIComponent(from)}` : ''}`
+        : '/mypage';
+
+    useEffect(() => {
+        let active = true;
+
+        const loadProject = async () => {
+            setLoading(true);
+            setError('');
+
+            if (!projectId) {
+                setError('研究IDが指定されていません。');
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const project = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}`);
+                if (!active) return;
+
+                setTitle(project.title || '');
+                setGroup(project.groupName || '');
+                setYear(project.academicYear ? `${project.academicYear}年度` : '');
+                setCategory(project.category || '');
+                setOverview(project.summary || '');
+                setMembers(Array.isArray(project.members) ? project.members.map((member) => member.name) : []);
+                setResearchContent(project.details || '');
+                setStatus(project.status || '');
+                setVisibility(project.visibility || '');
+                setTags(Array.isArray(project.tags) ? project.tags : []);
+            } catch (loadError) {
+                if (active) setError(loadError.message);
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        loadProject();
+        return () => {
+            active = false;
+        };
+    }, [projectId]);
 
     const addMember = () => setMembers([...members, '']);
     const removeMember = (index) => setMembers(members.filter((_, i) => i !== index));
@@ -48,26 +83,60 @@ export default function ResearchEdit() {
 
     const removeImage = () => setResearchImage('');
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        const researchData = { title, group, year, category, overview, members, researchContent, researchImage };
+
+        if (!projectId) {
+            setError('研究IDが指定されていません。');
+            return;
+        }
+
+        setError('');
         try {
-            sessionStorage.setItem('researchData', JSON.stringify(researchData));
-            alert('卒業研究の内容を保存しました！');
-            navigate('/research-detail');
-        } catch (error) {
-            alert('保存できませんでした。画像のサイズを小さくして再度お試しください。');
+            await apiRequest(`/api/projects/${encodeURIComponent(projectId)}`, {
+                method: 'PUT',
+                body: JSON.stringify({
+                    title,
+                    summary: overview,
+                    details: researchContent,
+                    category,
+                    academicYear: Number.parseInt(year, 10),
+                    status,
+                    visibility,
+                    tags,
+                }),
+            });
+            alert('卒業研究の内容を保存しました。');
+            navigate(detailPath);
+        } catch (saveError) {
+            setError(saveError.message);
         }
     };
+
+    if (loading) {
+        return <main className="main-content"><p role="status">研究情報を読み込み中……</p></main>;
+    }
+
+    if (error && !title) {
+        return (
+            <main className="main-content">
+                <p className="text-danger" role="alert">{error}</p>
+                <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(detailPath)}>
+                    戻る
+                </button>
+            </main>
+        );
+    }
 
     return (
         <main className="main-content flex-grow-1 page-content research-edit-wrapper">
             <div className="content-card">
-                <button type="button" onClick={() => navigate('/research-detail')} className="back-link border-0 bg-transparent p-0 mb-3">
+                <button type="button" onClick={() => navigate(detailPath)} className="back-link border-0 bg-transparent p-0 mb-3">
                     ← 卒研詳細に戻る
                 </button>
 
                 <form onSubmit={handleSubmit}>
+                    {error && <p className="text-danger" role="alert">{error}</p>}
                     <div className="form-section">
                         <label className="form-label edit-form-label">研究タイトル<span className="required">必須</span></label>
                         <input type="text" className="form-control edit-form-control" value={title} onChange={(e) => setTitle(e.target.value)} required />
@@ -75,12 +144,13 @@ export default function ResearchEdit() {
 
                     <div className="form-section">
                         <label className="form-label edit-form-label">グループ名<span className="required">必須</span></label>
-                        <input type="text" className="form-control edit-form-control" value={group} onChange={(e) => setGroup(e.target.value)} required />
+                        <input type="text" className="form-control edit-form-control" value={group} readOnly />
                     </div>
 
                     <div className="form-section">
                         <label className="form-label edit-form-label">卒業年度<span className="required">必須</span></label>
                         <select className="form-select edit-form-control" value={year} onChange={(e) => setYear(e.target.value)}>
+                            {year && !['2026年度', '2027年度', '2028年度', '2029年度'].includes(year) && <option value={year}>{year}</option>}
                             <option value="2026年度">2026年度</option>
                             <option value="2027年度">2027年度</option>
                             <option value="2028年度">2028年度</option>
@@ -90,11 +160,7 @@ export default function ResearchEdit() {
 
                     <div className="form-section">
                         <label className="form-label edit-form-label">カテゴリー<span className="required">必須</span></label>
-                        <select className="form-select edit-form-control" value={category} onChange={(e) => setCategory(e.target.value)}>
-                            <option value="system">研究システム</option>
-                            <option value="life">生活・暮らし</option>
-                            <option value="other">その他</option>
-                        </select>
+                        <input type="text" className="form-control edit-form-control" value={category} onChange={(e) => setCategory(e.target.value)} required />
                     </div>
 
                     <div className="form-section">
@@ -106,12 +172,12 @@ export default function ResearchEdit() {
                         <label className="form-label edit-form-label">メンバー</label>
                         {members.map((member, index) => (
                             <div className="d-flex gap-2 member-input" key={index}>
-                                <input type="text" className="form-control edit-form-control" placeholder="メンバー名" value={member} onChange={(e) => handleMemberChange(index, e.target.value)} />
-                                <button type="button" className="btn btn-outline-secondary" onClick={() => removeMember(index)}>削除</button>
+                                <input type="text" className="form-control edit-form-control" placeholder="メンバー名" value={member} readOnly />
+                                <button type="button" className="btn btn-outline-secondary" onClick={() => removeMember(index)} disabled>削除</button>
                             </div>
                         ))}
-                        <button type="button" className="btn btn-outline-secondary btn-sm mt-2" onClick={addMember}>＋ メンバーを追加</button>
-                        <p className="member-note">メンバーの追加・削除ができます。</p>
+                        <button type="button" className="btn btn-outline-secondary btn-sm mt-2" onClick={addMember} disabled>＋ メンバーを追加</button>
+                        <p className="member-note">メンバーの編集はグループ設定から行ってください。</p>
                     </div>
 
                     <div className="form-section">
@@ -132,7 +198,7 @@ export default function ResearchEdit() {
                             )}
                         </div>
 
-                        <input type="file" className="form-control edit-form-control mt-3" accept="image/*" onChange={handleImageChange} />
+                        <input type="file" className="form-control edit-form-control mt-3" accept="image/*" onChange={handleImageChange} disabled />
 
                         {researchImage && (
                             <button type="button" className="btn btn-outline-secondary btn-sm mt-2" onClick={removeImage}>
@@ -140,7 +206,7 @@ export default function ResearchEdit() {
                             </button>
                         )}
 
-                        <p className="image-note">画像ファイルを選択できます。</p>
+                        <p className="image-note">画像の編集はまだ利用できません。</p>
                     </div>
 
                     <div className="d-flex justify-content-start justify-content-md-end gap-2 mt-4 flex-wrap">

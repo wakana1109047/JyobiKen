@@ -129,7 +129,10 @@ export default function ResearchDetail() {
                         {backButtonLabel}
                     </Link>
                     {from === 'mypage' && (
-                        <Link to="/research-edit" className="btn btn-primary">
+                        <Link
+                            to={`/research-edit?id=${encodeURIComponent(project.id)}${from ? `&from=${encodeURIComponent(from)}` : ''}`}
+                            className="btn btn-primary"
+                        >
                             編集する
                         </Link>
                     )}
