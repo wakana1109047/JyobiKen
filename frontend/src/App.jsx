@@ -7,6 +7,7 @@ import Sidebar from './components/Sidebar';
 // 認証系（certification）
 import Login from './pages/certification/Login';
 import Register from './pages/certification/Register';
+import ResetPassword from './pages/certification/reset-password';
 
 // 一般ユーザー・共通（user）
 import ResearchList from './pages/user/common/research-list.jsx';
@@ -48,7 +49,7 @@ function AppContent({ user, setUser }) {
     const location = useLocation();
 
     // ログイン・新規登録画面ではサイドバーを非表示にする
-    const hideSidebarPaths = ['/login', '/register'];
+    const hideSidebarPaths = ['/login', '/register', '/reset-password'];
     const isAuthPage = hideSidebarPaths.includes(location.pathname);
 
     // ログアウト処理（ステートとストレージの両方をクリア）
@@ -74,6 +75,7 @@ function AppContent({ user, setUser }) {
                 {/* ================= 認証系（未ログインでもアクセスOK） ================= */}
                 <Route path="/login" element={<Login setUser={setUser} />} />
                 <Route path="/register" element={<Register setUser={setUser} />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
                 {/* ================= メイン機能（ログイン必須） ================= */}
                 <Route
