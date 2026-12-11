@@ -58,6 +58,11 @@ PC上の `npm run dev` など、5173・8080番ポートを使っている開発�
 docker compose --env-file .env.dev -f docker-compose.dev.yml up --build --watch
 ```
 
+### 既存dev環境での起動
+```
+docker compose -p jyobiken-dev --env-file .env.dev -f docker-compose.dev.yml up --build --watch --no-deps frontend
+```
+
 # この設定での各種リンク
 - ログイン画面：<http://localhost:5173/login>
 - 登録画面：<http://localhost:5173/register>
