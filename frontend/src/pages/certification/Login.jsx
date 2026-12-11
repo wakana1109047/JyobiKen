@@ -45,7 +45,10 @@ export default function Login({ setUser }) {
     }
 
     return (
-        <div>
+        <div className="auth-page-wrapper">
+            <header className="auth-header">
+                <Link to="/login" className="logo">JyobiKen</Link>
+            </header>
             <main className="login-area">
                 <div className="card login-card">
                     <div className="card-body p-4 p-sm-5">
@@ -95,9 +98,15 @@ export default function Login({ setUser }) {
                             <button type="submit" className="btn btn-primary auth-submit-btn w-100">ログイン</button>
                         </form>
 
+                        {/* 新規登録 */}
                         <div className="text-center mt-4">
                             <p className="text-secondary small mb-2">アカウントをお持ちでない方は</p>
                             <Link to="/register" className="register-link">新規登録はこちら →</Link>
+                        </div>
+
+                        {/* 再設定 */}
+                        <div className="text-center mt-4">
+                            <Link to="/reset-password" className="reset-link">パスワードを忘れた方はこちら →</Link>
                         </div>
                     </div>
                 </div>
