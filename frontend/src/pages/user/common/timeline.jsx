@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { apiRequest } from '../../api';
+import { apiRequest } from '../../../api.js';
 
 export default function Timeline() {
     const [diaries, setDiaries] = useState([]);

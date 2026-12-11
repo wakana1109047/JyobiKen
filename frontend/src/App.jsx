@@ -9,26 +9,32 @@ import Login from './pages/certification/Login';
 import Register from './pages/certification/Register';
 
 // 一般ユーザー・共通（user）
-import ResearchList from './pages/user/research-list';
-import ResearchDetail from './pages/user/research-detail';
-import ResearchEdit from './pages/user/research-edit';
-import MyPage from './pages/user/mypage';
-import ProfileEdit from './pages/user/profile-edit';
-import Timeline from './pages/user/timeline';
-import Notifications from './pages/user/notifications';
+import ResearchList from './pages/user/common/research-list.jsx';
+import ResearchDetail from './pages/user/common/research-detail.jsx';
+import ResearchEdit from './pages/user/common/research-edit.jsx';
+import MyPage from './pages/user/common/mypage.jsx';
+import ProfileEdit from './pages/user/common/profile-edit.jsx';
+import Timeline from './pages/user/common/timeline.jsx';
+import Notifications from './pages/user/common/notifications.jsx';
 
 // リーダー・グループ管理（leader）
-import PLHome from './pages/leader/PLHome';
-import PLCreate from './pages/leader/PLCreate';
-import PLListOfInvitations from './pages/leader/PLListOfInvitations';
-import PLDetail from './pages/leader/PLDetail';
+import PLHome from './pages/user/common/study/initial/leader/PLHome';
+import PLCreate from './pages/user/common/study/initial/leader/PLCreate';
+import PLListOfInvitations from './pages/user/common/study/initial/leader/PLListOfInvitations';
+import PLDetail from './pages/user/common/study/initial/member/PLDetail.jsx';
 
 // 管理者（admin）
 import AdminResearchDetail from './pages/admin/admin-research-detail';
+import AdminHome from './pages/admin/admin-home';
+import AdminAccounts from './pages/admin/admin-accouts.jsx';
+import AdminAccountDetail from './pages/admin/admin-accout-detail';
 
 // CSSのインポート
 import './App.css';
 import './page.css';
+
+// apiとの接続
+import { apiRequest } from './api';
 
 // 未ログインガード用コンポーネント
 function ProtectedRoute({ user, children }) {
@@ -46,9 +52,18 @@ function AppContent({ user, setUser }) {
     const isAuthPage = hideSidebarPaths.includes(location.pathname);
 
     // ログアウト処理（ステートとストレージの両方をクリア）
-    const handleLogout = () => {
-        sessionStorage.removeItem('jyobikenUser');
-        setUser(null);
+    const handleLogout = async() => {
+        try{
+            await apiRequest('/api/auth/logout', {
+                method: 'POST',
+            });
+
+            sessionStorage.removeItem('jyobikenUser')
+            setUser(null);
+        } catch (error) {
+            console.error('ログアウトに失敗しました', error);
+            window.alert('ログアウトに失敗しました。もう一度お試しください。');
+        }
     };
 
     return (
@@ -82,10 +97,28 @@ function AppContent({ user, setUser }) {
                                 <Route path="/pl-detail" element={<PLDetail user={user} />} />
 
                                 {/* 管理者 */}
-                                <Route path="/admin-research-detail" element={<AdminResearchDetail user={user} />} />
+                                <Route path="/admin-home" element={user?.role === 'admin' ? <AdminHome />
+                                        : <Navigate to="/" replace />
+                                        } 
+                                />
+                                <Route path="/admin-research-detail" element={<AdminResearchDetail user={user} />}/>
 
-                                {/* 存在しないURLは一覧へ */}
-                                <Route path="*" element={<Navigate to="/" replace />} />
+                                <Route path="/admin-accounts" element={
+                                    user?.role === 'admin'
+                                    ? <AdminAccounts />
+                                    : <Navigate to="/" replace />
+                                }
+                            />
+                            <Route path="/admin-account-detail" element={
+                                user?.role === 'admin'
+                                ? <AdminAccountDetail />
+                                : <Navigate to="/" replace />
+                            }
+                            />
+
+                            {/* 存在しないURLは一覧へ */}
+                            <Route path="*" element={<Navigate to="/" replace />} 
+                            />
                             </Routes>
                         </ProtectedRoute>
                     }

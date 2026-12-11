@@ -3,7 +3,8 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { apiRequest } from "../../api"
 
-export default function Login({ onLogin }) {
+// App.jsxの引数に変更   ※修正前：onLogin 修正後：setUser
+export default function Login({ setUser }) {
     const navigate = useNavigate()
     const location = useLocation()
     const [submitError, setSubmitError] = useState('')
@@ -24,8 +25,16 @@ export default function Login({ onLogin }) {
                 }),
             })
             const currentUser = await apiRequest('/api/me')
-            onLogin(currentUser.account)
-            if (currentUser.account.role === 'ADMIN') {
+            // App.jsxの引数に変更   ※修正前：onLogin 修正後：setUser
+
+            // APIの情報を画面側で扱う形式に合わせる
+            const account = {
+                ...currentUser.account, role: currentUser.account.role.toLowerCase(),
+            }
+
+
+            setUser(account)
+            if (account.role === 'admin') {
                 navigate('/admin-home', { replace: true })
             } else {
                 navigate('/', { replace: true })

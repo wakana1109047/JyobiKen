@@ -5,6 +5,8 @@ export default function ProfileEdit() {
     const navigate = useNavigate();
     const imageInputRef = useRef(null);
 
+    // DBに登録したデータを参照する（名前、メアド）
+    // ユーザID、コメントは非表示か初期値のまま  ※登録：氏名、学科／学年、メアド、パスワード
     const [formData, setFormData] = useState({ name: '山田 太郎', userId: 'yamada_taro', email: 'example@example.com', introduction: 'よろしくお願いします！' });
     const [imagePreview, setImagePreview] = useState(null);
 

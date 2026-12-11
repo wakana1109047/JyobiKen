@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { apiRequest } from '../../api';
+import { apiRequest } from '../../../api.js';
 
 
 export default function Home() {

@@ -20,7 +20,7 @@ const INVITATION_DETAILS = {
         description: '学生生活を便利にするスケジュール・課題管理Webアプリケーションを制作しています。',
     },
 };
-
+// メンバー招待画面
 export default function PLDetail() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -29,12 +29,15 @@ export default function PLDetail() {
 
     const handleJoin = () => {
         alert(`「${group.groupName}」に加入しました！`);
-        navigate('/pl-home');
+        // 最終的に、「チーム詳細画面」に遷移させる
+        // ホーム画面に「所属チーム※」タブ追加    ※ブックマークのようにカードで表示
+        navigate('/mypage');   // 仮の実装
     };
 
     const handleDecline = () => {
         if (window.confirm('この招待を辞退しますか？')) {
-            navigate('/pl-invitations');
+            // マイページに戻る に変更
+            navigate('/mypage');
         }
     };
 
@@ -49,8 +52,8 @@ export default function PLDetail() {
             </div>
 
             <div className="content-card">
-                <Link to="/pl-invitations" className="back-link d-inline-block mb-3">
-                    ← 招待一覧に戻る
+                <Link to="/mypage" className="back-link d-inline-block mb-3">
+                    ← マイページに戻る
                 </Link>
 
                 <div className="d-flex align-items-center flex-wrap gap-2 mb-2">
