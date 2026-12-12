@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import DiaryEditModal from "../../../components/DiaryEditModal.jsx";
 import Initial from "./study/initial/initial.jsx";
-// 各カードをコンポーネント化
 import BookmarkList from "../../../components/BookmarkList.jsx";
 import PostList from "../../../components/PostList.jsx";
 
-// 初期値入れ (登校一覧)
+// 初期値（投稿一覧）
 const INITIAL_POSTS = [
     {
         id: 1,
@@ -20,10 +19,9 @@ const INITIAL_POSTS = [
         description: '制作の進捗を記録',
         tags: ['制作', '日誌'],
     },
-]
+];
 
-
-// 初期値入れ (ブックマーク)
+// 初期値（ブックマーク一覧）
 const INITIAL_BOOKMARKS = [
     {
         id: 1,
@@ -39,18 +37,24 @@ const INITIAL_BOOKMARKS = [
         members: 4,
         category: '生活・便利ツール',
     },
-]
+];
 
 export default function MyPage({ user }) {
     const isAdmin = user?.role === 'admin';
 
-    // このコードのみで、管理者に切り替えられる
-    const [activeTab, setActiveTab] = useState(isAdmin ? 'bookmarks' : 'posts');
+    // テスト用の状態（state）
+    // false にすると「グループ未所属（作成・加入カードが出ている状態）」
+    // true にすると「グループ所属済み」
+    const [hasGroup, setHasGroup] = useState(false);
+
+    // 管理者、またはグループ未所属の場合は 'bookmarks' を初期表示にする
+    const [activeTab, setActiveTab] = useState(
+        isAdmin || !hasGroup ? 'bookmarks' : 'posts'
+    );
 
     const [isModalOpen, setIsModalOpen] = useState(false);
-    // 初期値を各カードにセット  ※バックと通信をする為必須。
     const [bookmarks, setBookmarks] = useState(INITIAL_BOOKMARKS);
-    const [posts, setPosts] = useState(INITIAL_POSTS);
+    const [posts] = useState(INITIAL_POSTS);
 
     const handleRemoveBookmark = (id) => {
         setBookmarks((prev) => prev.filter((item) => item.id !== id));
@@ -95,23 +99,21 @@ export default function MyPage({ user }) {
             </section>
 
             {/* 卒業年次で出現 */}
-                <Initial
-                    // ！動作確認用のコードをコメントアウトする
-                    // user={user}
-                    // 動作確認用
-                    user={{
-                        ...user,
-                        department: user?.department || '情報システム科',
-                        schoolYear: user?.schoolYear || 2 // 卒業年次（2年）を指定
-                    }}
-                    invitations={1} //  1以上にすると「加入」ボタンが出現、0だと消えます
-                />
+            <Initial
+                user={{
+                    ...user,
+                    department: user?.department || '情報システム科',
+                    schoolYear: user?.schoolYear || 2
+                }}
+                invitations={1}
+            />
 
             {/* 一覧カード */}
             <section className="content-card">
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
                     <div className="d-flex flex-wrap">
-                        {!isAdmin && (
+                        {/* 💡 一般ユーザー かつ グループ所属済みの場合のみ「投稿一覧」タブを表示 */}
+                        {!isAdmin && hasGroup && (
                             <button
                                 type="button"
                                 className={`tab-button ${activeTab === 'posts' ? 'active' : ''}`}
@@ -130,7 +132,8 @@ export default function MyPage({ user }) {
                         </button>
                     </div>
 
-                    {!isAdmin && activeTab === 'posts' && (
+                    {/* 💡 投稿ボタンも一般ユーザー かつ グループ所属済みの場合のみ表示 */}
+                    {!isAdmin && hasGroup && activeTab === 'posts' && (
                         <button
                             type="button"
                             className="btn btn-primary btn-sm"
@@ -141,14 +144,13 @@ export default function MyPage({ user }) {
                     )}
                 </div>
 
-                {/* ================= 投稿一覧（一般ユーザーのみ） ================= */}
-                {!isAdmin && activeTab === 'posts' && (
+                {/* ================= 投稿一覧（一般ユーザー＆グループ所属済みのみ） ================= */}
+                {!isAdmin && hasGroup && activeTab === 'posts' && (
                     <PostList posts={posts} />
                 )}
 
                 {/* ================= ブックマーク一覧 ================= */}
                 {activeTab === 'bookmarks' && (
-                    // コンポーネント化
                     <BookmarkList
                         bookmarks={bookmarks}
                         onRemove={handleRemoveBookmark}
