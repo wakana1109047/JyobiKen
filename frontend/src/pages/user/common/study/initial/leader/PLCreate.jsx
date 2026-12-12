@@ -5,46 +5,55 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import * as yup from 'yup'
 
 // --------------------------------------------------
-// 1. バリデーションスキーマ
+// 1. バリデーションスキーマ（バックエンドのリクエスト型と同等）
 // --------------------------------------------------
 const researchSchema = yup.object().shape({
+    // title: yup.string().required('研究タイトルは必須です'),     // チーム名のみでOK
+    // チーム名のルール
     group: yup.string()
         .label('グループ名')
         .required('${label}は必須です')
         .max(30, '${label}は${max}文字以内で入力してください'),
 
+    // 卒業年次のルール
     year: yup.string()
         .label('卒業年次')
         .required('${label}は必須です'),
 
+    // カテゴリーのルール
     category: yup.string()
         .label('カテゴリー')
         .required('${label}は必須です'),
 
+    // 概要のルール
     overview: yup.string()
         .label('研究概要')
         .required('${label}は必須です')
         .max(500, '${label}は${max}以内で入力してください'),
 
+    // メンバーのルール  ※3人以上7人以下を検討（リーダーを含めて）。作成画面では上限人数のみ設定。
     members: yup.array()
         .of(
             yup.object().shape({
                 name: yup.string(),
-                role: yup.string().default('member')
+                role: yup.string().default('member') // デフォルトは 'member'
             })
         )
         .label('メンバー')
-        .max(6, '${label}は${max}人以内にしてください')
+        // リーダー(1人) + メンバー(6人) = 7人
+        .max(7, '${label}は${max}人以内にしてください')
+        // 入力された配列から空文字（またはスペースのみ）の要素を除外して整形
         .transform((value) => {
             if (!Array.isArray(value)) return []
             return value.filter((item) => item && item.name && item.name.trim() !== '')
         })
-        .default([]),
+        .default([]), // 0人でもエラーにせず空配列を許可
 
     researchContent: yup.string().default(''),
     researchImage: yup.string().default('')
 })
 
+// 保存済みデータを取得
 function getSavedData() {
     try {
         return JSON.parse(sessionStorage.getItem('researchData') || 'null')
@@ -57,10 +66,11 @@ export default function ResearchEdit() {
     const navigate = useNavigate()
     const savedData = getSavedData()
 
+    // 年度リストの動的生成
     const currentYear = new Date().getFullYear()
     const yearOptions = Array.from({ length: 4 }, (_, i) => `${currentYear + i}年度`)
 
-    // 💡 ログインユーザー名（バックエンド API 連携用の仮ステート）
+    // ログインユーザー名（バックエンド API 連携用の仮ステート）
     const [currentUser, setCurrentUser] = useState('test3')
 
     useEffect(() => {
@@ -79,7 +89,7 @@ export default function ResearchEdit() {
         : [{ name: currentUser, role: 'leader' }]
 
     // --------------------------------------------------
-    // 2. フォーム状態の一括管理
+    // 2. フォーム状態の一括管理 (useStateの排除)
     // --------------------------------------------------
     const {
         register,
@@ -101,11 +111,13 @@ export default function ResearchEdit() {
         }
     })
 
+    // 動的メンバー配列の操作
     const { fields, append, remove } = useFieldArray({
         control,
         name: 'members'
     })
 
+    // 画像ファイルの監視とプレビュー
     const researchImage = useWatch({
         control,
         name: 'researchImage'
@@ -121,12 +133,13 @@ export default function ResearchEdit() {
     }
 
     // --------------------------------------------------
-    // 3. 送信処理
+    // 3. 送信処理（API送信を想定したクリーンなデータ処理）
     // --------------------------------------------------
     const onSubmit = (data) => {
+        // メンバーが存在する場合、先頭の人を自動的に 'leader' に設定
         const updatedMembers = data.members.map((member, index) => ({
             ...member,
-            role: index === 0 ? 'leader' : 'member'
+            role: index === 0 ? 'leader' : 'member' // 1人目をリーダー、それ以外をメンバーに設定
         }))
 
         const formattedData = {
@@ -135,8 +148,10 @@ export default function ResearchEdit() {
         }
 
         try {
+            // data.members は自動的に空文字が除外された状態になっている
             sessionStorage.setItem('researchData', JSON.stringify(formattedData))
             alert('卒業研究の内容を保存しました！')
+            // この画面もグループ作成画面に合わせて修正
             navigate('/research-detail')
         } catch {
             alert('保存できませんでした。画像のサイズを小さくして再度お試しください。')
@@ -155,6 +170,13 @@ export default function ResearchEdit() {
                 </button>
 
                 <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
+                    {/* タイトル */}
+                    {/*<div className="form-section">*/}
+                    {/*    <label className="form-label">研究タイトル<span className="required">必須</span></label>*/}
+                    {/*    <input type="text" className="form-control" placeholder="研究タイトルを入力してください" {...register('title')} />*/}
+                    {/*    {errors.title && <p className="text-danger small mt-1">{errors.title.message}</p>}*/}
+                    {/*</div>*/}
+
                     {/* グループ名 */}
                     <div className="form-section">
                         <label className="form-label">グループ名<span className="required">必須</span></label>
@@ -207,7 +229,6 @@ export default function ResearchEdit() {
                                 <input
                                     type="text"
                                     className={`form-control ${index === 0 ? 'bg-light text-muted' : ''}`}
-                                    // 1人目はリーダー、2人目(index=1)からは「メンバー名 1」と表示
                                     placeholder={index === 0 ? 'リーダー（作成者）' : `メンバー名 ${index}`}
                                     {...register(`members.${index}.name`)}
                                     // 先頭（リーダー）は編集不可（メールアドレス欄の見た目・挙動）
@@ -226,22 +247,31 @@ export default function ResearchEdit() {
                             </div>
                         ))}
 
-                        {/* リーダー1人 + メンバー6人 = 合計7要素で上限 */}
+                        {/* メンバー追加ボタン */}
                         <button
                             type="button"
                             className="btn btn-outline-secondary btn-sm mt-2"
                             onClick={() => append({ name: '', role: 'member' })}
-                            disabled={fields.length >= 7}
+                            disabled={fields.length >= 7} // リーダー1人 + メンバー6人 = 7人で上限
                         >
                             ＋ メンバーを追加
                         </button>
 
+                        {/* 上限に達した時のヒントメッセージ */}
                         {fields.length >= 7 && (
                             <p className="text-muted small mt-1">
                                 ※ メンバーは最大6人まで追加できます。
                             </p>
                         )}
                     </div>
+
+                    {/* 新規グループ作成画面は、概要のみ。ここはカンプ登録用では？ */}
+                    {/* 研究内容・制作物 */}
+                    {/*<div className="form-section">*/}
+                    {/*    <label className="form-label">研究内容・制作物</label>*/}
+                    {/*    <textarea className="form-control" rows="5"*/}
+                    {/*              placeholder="研究内容や制作物について入力してください。" {...register('researchContent')} />*/}
+                    {/*</div>*/}
 
                     {/* 研究作品の画像 */}
                     <div className="form-section">
